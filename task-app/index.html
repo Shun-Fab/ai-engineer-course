@@ -9,54 +9,172 @@
 <body>
 
   <header>
-    <h1>タスク管理アプリ</h1>
+    <div class="header-title">
+      <h1>タスク管理アプリ</h1>
+      <span id="today-date" class="today-date"></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('kanban')">📋 カンバンボード</button>
+      <button class="tab-btn" onclick="switchTab('kakeibo')">💴 家計簿</button>
+    </nav>
   </header>
 
-  <main class="board">
+  <!-- ===== カンバンボード ===== -->
+  <main id="view-kanban" class="view active">
+    <div class="board">
 
-    <!-- Todo カラム -->
-    <div class="column" id="todo" ondragover="onDragOver(event)" ondrop="onDrop(event, 'todo')">
-      <div class="column-header">
-        <h2>Todo</h2>
-        <span class="card-count" id="count-todo">0</span>
+      <!-- Todo -->
+      <div class="column" id="todo"
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'todo')">
+        <div class="column-header">
+          <h2>Todo</h2>
+          <span class="card-count" id="count-todo">0</span>
+        </div>
+        <div class="cards" id="cards-todo"></div>
+        <button class="add-btn" onclick="openModal('todo')">+ カードを追加</button>
       </div>
-      <div class="cards" id="cards-todo"></div>
-      <button class="add-btn" onclick="openModal('todo')">+ カードを追加</button>
-    </div>
 
-    <!-- In Progress カラム -->
-    <div class="column" id="in-progress" ondragover="onDragOver(event)" ondrop="onDrop(event, 'in-progress')">
-      <div class="column-header">
-        <h2>In Progress</h2>
-        <span class="card-count" id="count-in-progress">0</span>
+      <!-- In Progress -->
+      <div class="column" id="in-progress"
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'in-progress')">
+        <div class="column-header">
+          <h2>In Progress</h2>
+          <span class="card-count" id="count-in-progress">0</span>
+        </div>
+        <div class="cards" id="cards-in-progress"></div>
+        <button class="add-btn" onclick="openModal('in-progress')">+ カードを追加</button>
       </div>
-      <div class="cards" id="cards-in-progress"></div>
-      <button class="add-btn" onclick="openModal('in-progress')">+ カードを追加</button>
-    </div>
 
-    <!-- Done カラム -->
-    <div class="column" id="done" ondragover="onDragOver(event)" ondrop="onDrop(event, 'done')">
-      <div class="column-header">
-        <h2>Done</h2>
-        <span class="card-count" id="count-done">0</span>
+      <!-- Done -->
+      <div class="column" id="done"
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'done')">
+        <div class="column-header">
+          <h2>Done</h2>
+          <span class="card-count" id="count-done">0</span>
+        </div>
+        <div class="cards" id="cards-done"></div>
+        <button class="add-btn" onclick="openModal('done')">+ カードを追加</button>
       </div>
-      <div class="cards" id="cards-done"></div>
-      <button class="add-btn" onclick="openModal('done')">+ カードを追加</button>
-    </div>
 
+    </div>
+  </main>
+
+  <!-- ===== 家計簿 ===== -->
+  <main id="view-kakeibo" class="view">
+    <div class="kakeibo-wrap">
+
+      <!-- 登録フォーム -->
+      <section class="kakeibo-form-section">
+        <h2 class="section-title">収支を登録</h2>
+        <form class="kakeibo-form" onsubmit="submitKakeibo(event)">
+          <div class="form-row">
+            <label>日付
+              <input type="date" id="k-date" required>
+            </label>
+            <label>種別
+              <select id="k-type">
+                <option value="income">収入</option>
+                <option value="expense" selected>支出</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>金額（円）
+              <input type="number" id="k-amount" placeholder="例: 1500" min="1" required>
+            </label>
+            <label>カテゴリ
+              <select id="k-category">
+                <option>食費</option>
+                <option>交通費</option>
+                <option>光熱費</option>
+                <option>娯楽</option>
+                <option>給与</option>
+                <option>その他</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="full-width">メモ（任意）
+              <input type="text" id="k-memo" placeholder="例: コンビニランチ" maxlength="100">
+            </label>
+          </div>
+          <div class="form-row form-actions">
+            <button type="submit" class="btn-submit" id="k-submit-btn">登録する</button>
+            <button type="button" class="btn-cancel-edit" id="k-cancel-btn" style="display:none" onclick="cancelEdit()">キャンセル</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 月次集計 -->
+      <section class="kakeibo-summary-section">
+        <div class="month-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <span id="current-month-label"></span>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="summary-cards">
+          <div class="summary-card income">
+            <span class="summary-label">収入</span>
+            <span class="summary-amount" id="summary-income">¥0</span>
+          </div>
+          <div class="summary-card expense">
+            <span class="summary-label">支出</span>
+            <span class="summary-amount" id="summary-expense">¥0</span>
+          </div>
+          <div class="summary-card balance">
+            <span class="summary-label">残高</span>
+            <span class="summary-amount" id="summary-balance">¥0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- カテゴリ別グラフ -->
+      <section class="kakeibo-chart-section">
+        <h3 class="section-subtitle">カテゴリ別支出</h3>
+        <div id="category-chart"></div>
+      </section>
+
+      <!-- 収支一覧 -->
+      <section class="kakeibo-list-section">
+        <h3 class="section-subtitle">収支一覧</h3>
+        <div class="table-wrap">
+          <table id="kakeibo-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>種別</th>
+                <th>金額</th>
+                <th>カテゴリ</th>
+                <th>メモ</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="kakeibo-tbody"></tbody>
+          </table>
+          <p id="kakeibo-empty" class="empty-msg">この月の記録はありません</p>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <!-- カード追加モーダル -->
   <div class="modal-overlay" id="modal" onclick="closeModalOnOverlay(event)">
     <div class="modal">
       <h3>カードを追加</h3>
-      <input type="text" id="card-title" placeholder="タスク名を入力..." maxlength="100" />
+      <input type="text" id="card-title" placeholder="タスク名を入力..." maxlength="100">
       <textarea id="card-desc" placeholder="説明（任意）" rows="3"></textarea>
       <div class="modal-buttons">
         <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
         <button class="btn-add" onclick="addCard()">追加</button>
       </div>
     </div>
+  </div>
+
+  <!-- 🎉 達成アニメーション -->
+  <div id="celebration" class="celebration" aria-hidden="true">
+    <span>🎉</span><span>✨</span><span>🎊</span><span>⭐</span><span>🎉</span>
+    <p>タスク完了！</p>
   </div>
 
   <script src="app.js"></script>

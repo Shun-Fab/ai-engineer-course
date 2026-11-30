@@ -11,30 +11,80 @@ body {
   color: #172b4d;
 }
 
-/* ヘッダー */
+/* ===== ヘッダー ===== */
 header {
-  background-color: rgba(0, 0, 0, 0.2);
-  padding: 12px 20px;
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 10px 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
-header h1 {
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.header-title h1 {
   color: white;
   font-size: 20px;
   font-weight: 700;
-  letter-spacing: 0.5px;
 }
 
-/* ボード */
+.today-date {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+}
+
+/* ===== タブ ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.tab-btn.active {
+  background: white;
+  color: #0079bf;
+}
+
+/* ===== ビュー切り替え ===== */
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* ===== カンバンボード ===== */
 .board {
   display: flex;
   gap: 12px;
   padding: 20px;
   align-items: flex-start;
   overflow-x: auto;
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - 90px);
 }
 
-/* カラム */
 .column {
   background-color: #ebecf0;
   border-radius: 10px;
@@ -44,7 +94,7 @@ header h1 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(100vh - 100px);
+  max-height: calc(100vh - 110px);
 }
 
 .column-header {
@@ -71,7 +121,6 @@ header h1 {
   text-align: center;
 }
 
-/* カード一覧エリア */
 .cards {
   display: flex;
   flex-direction: column;
@@ -81,7 +130,6 @@ header h1 {
   min-height: 4px;
 }
 
-/* カード */
 .card {
   background-color: white;
   border-radius: 8px;
@@ -89,7 +137,6 @@ header h1 {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   cursor: grab;
   transition: box-shadow 0.15s, transform 0.15s;
-  position: relative;
 }
 
 .card:hover {
@@ -98,7 +145,7 @@ header h1 {
 }
 
 .card.dragging {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: grabbing;
   transform: rotate(2deg);
 }
@@ -120,8 +167,20 @@ header h1 {
 
 .card-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   margin-top: 8px;
+}
+
+.btn-move {
+  background: #e4e9f2;
+  border: none;
+  color: #42526e;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: none;
 }
 
 .btn-delete {
@@ -134,6 +193,7 @@ header h1 {
   border-radius: 4px;
   line-height: 1;
   transition: color 0.15s, background 0.15s;
+  margin-left: auto;
 }
 
 .btn-delete:hover {
@@ -141,7 +201,6 @@ header h1 {
   background-color: #fce9e7;
 }
 
-/* 追加ボタン */
 .add-btn {
   background: none;
   border: none;
@@ -160,12 +219,62 @@ header h1 {
   color: #172b4d;
 }
 
-/* ドロップゾーンのハイライト */
 .column.drag-over {
   background-color: #c0e3ff;
 }
 
-/* モーダル */
+/* ===== 🎉 達成アニメーション ===== */
+.celebration {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.35);
+  transition: opacity 0.3s;
+}
+
+.celebration.show {
+  opacity: 1;
+  animation: celebFade 2.2s ease forwards;
+}
+
+.celebration span {
+  font-size: 60px;
+  animation: bounce 0.5s infinite alternate;
+}
+
+.celebration span:nth-child(2) { animation-delay: 0.1s; font-size: 44px; }
+.celebration span:nth-child(3) { animation-delay: 0.2s; }
+.celebration span:nth-child(4) { animation-delay: 0.15s; font-size: 36px; }
+.celebration span:nth-child(5) { animation-delay: 0.25s; }
+
+.celebration p {
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+@keyframes bounce {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-16px) scale(1.15); }
+}
+
+@keyframes celebFade {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== モーダル ===== */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -252,8 +361,324 @@ header h1 {
   background-color: #005f99;
 }
 
-/* レスポンシブ */
-@media (max-width: 600px) {
+/* ===== 家計簿 ===== */
+.kakeibo-wrap {
+  max-width: 820px;
+  margin: 20px auto;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #172b4d;
+  margin-bottom: 12px;
+}
+
+.section-subtitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #172b4d;
+  margin-bottom: 10px;
+}
+
+/* フォーム */
+.kakeibo-form-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.kakeibo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #42526e;
+  flex: 1;
+}
+
+.form-row label.full-width {
+  flex: 1;
+}
+
+.form-row input,
+.form-row select {
+  border: 2px solid #dfe1e6;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+  background: white;
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #0079bf;
+}
+
+.form-actions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.btn-submit {
+  background-color: #0079bf;
+  border: none;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-submit:hover {
+  background-color: #005f99;
+}
+
+.btn-cancel-edit {
+  background: none;
+  border: 2px solid #dfe1e6;
+  color: #42526e;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 月次集計 */
+.kakeibo-summary-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.month-nav button {
+  background: #ebecf0;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.month-nav button:hover {
+  background: #c1c7d0;
+}
+
+.summary-cards {
+  display: flex;
+  gap: 12px;
+}
+
+.summary-card {
+  flex: 1;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-card.income  { background: #e3f9e5; }
+.summary-card.expense { background: #fce9e7; }
+.summary-card.balance { background: #e8f0ff; }
+
+.summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #42526e;
+}
+
+.summary-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+/* カテゴリグラフ */
+.kakeibo-chart-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.chart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.chart-label {
+  font-size: 13px;
+  color: #42526e;
+  width: 68px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.chart-bar-wrap {
+  flex: 1;
+  background: #ebecf0;
+  border-radius: 4px;
+  height: 18px;
+  overflow: hidden;
+}
+
+.chart-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.chart-pct {
+  font-size: 12px;
+  color: #42526e;
+  width: 36px;
+  flex-shrink: 0;
+}
+
+.chart-empty {
+  color: #6b778c;
+  font-size: 14px;
+}
+
+/* グラフの色 */
+.bar-color-0 { background: #0079bf; }
+.bar-color-1 { background: #eb5a46; }
+.bar-color-2 { background: #f2a800; }
+.bar-color-3 { background: #61bd4f; }
+.bar-color-4 { background: #c377e0; }
+.bar-color-5 { background: #ff78cb; }
+
+/* 収支一覧 */
+.kakeibo-list-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#kakeibo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+#kakeibo-table th,
+#kakeibo-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #ebecf0;
+}
+
+#kakeibo-table th {
+  font-size: 12px;
+  font-weight: 700;
+  color: #42526e;
+  background: #f4f5f7;
+}
+
+#kakeibo-table tr:hover td {
+  background: #f8f9fb;
+}
+
+.badge-income {
+  background: #e3f9e5;
+  color: #26712b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.badge-expense {
+  background: #fce9e7;
+  color: #9e2a1c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.btn-edit {
+  background: #ebecf0;
+  border: none;
+  color: #42526e;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-edit:hover {
+  background: #c1c7d0;
+}
+
+.btn-del {
+  background: none;
+  border: none;
+  color: #c1c7d0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.btn-del:hover {
+  color: #eb5a46;
+}
+
+.empty-msg {
+  text-align: center;
+  color: #6b778c;
+  font-size: 14px;
+  padding: 24px;
+  display: none;
+}
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 767px) {
   .board {
     flex-direction: column;
     align-items: stretch;
@@ -264,5 +689,17 @@ header h1 {
     width: 100%;
     min-width: unset;
     max-height: none;
+  }
+
+  .btn-move {
+    display: inline-block;
+  }
+
+  .summary-cards {
+    flex-direction: column;
+  }
+
+  .form-row {
+    flex-direction: column;
   }
 }
