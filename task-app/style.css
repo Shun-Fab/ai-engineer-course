@@ -165,6 +165,24 @@ header {
   word-break: break-word;
 }
 
+.card-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.card-date {
+  font-size: 11px;
+  color: #97a0af;
+}
+
+.card-date-done {
+  font-size: 11px;
+  color: #61bd4f;
+  font-weight: 600;
+}
+
 .card-footer {
   display: flex;
   justify-content: space-between;
@@ -221,6 +239,93 @@ header {
 
 .column.drag-over {
   background-color: #c0e3ff;
+}
+
+/* ===== カラム内並べ替え ===== */
+.col-sort {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.col-sort-btn {
+  background: rgba(9,30,66,0.08);
+  border: none;
+  color: #5e6c84;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.col-sort-btn:hover {
+  background: rgba(9,30,66,0.16);
+  color: #172b4d;
+}
+
+.col-sort-btn.active {
+  background: #0079bf;
+  color: white;
+}
+
+/* ===== 優先度バッジ ===== */
+.priority-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.priority-badge.high   { background: #fce9e7; color: #9e2a1c; }
+.priority-badge.medium { background: #fff9e0; color: #7a5c00; }
+.priority-badge.low    { background: #e3f9e5; color: #26712b; }
+
+/* 優先度選択ボタン（モーダル内） */
+.modal-priority {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.priority-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #42526e;
+}
+
+.priority-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.priority-btn {
+  flex: 1;
+  border: 2px solid #dfe1e6;
+  background: white;
+  padding: 7px 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  color: #42526e;
+}
+
+.priority-btn.active.priority-high   { border-color: #eb5a46; background: #fce9e7; color: #9e2a1c; }
+.priority-btn.active.priority-medium { border-color: #f2a800; background: #fff9e0; color: #7a5c00; }
+.priority-btn.active.priority-low    { border-color: #61bd4f; background: #e3f9e5; color: #26712b; }
+
+/* ===== カード内並び替えインジケーター ===== */
+.card.drag-insert-before {
+  border-top: 3px solid #0079bf;
+}
+
+.card.drag-insert-after {
+  border-bottom: 3px solid #0079bf;
 }
 
 /* ===== 🎉 達成アニメーション ===== */

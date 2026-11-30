@@ -27,9 +27,10 @@
       <div class="column" id="todo"
            ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'todo')">
         <div class="column-header">
-          <h2>Todo</h2>
+          <h2>未着手</h2>
           <span class="card-count" id="count-todo">0</span>
         </div>
+        <div class="col-sort" id="col-sort-todo"></div>
         <div class="cards" id="cards-todo"></div>
         <button class="add-btn" onclick="openModal('todo')">+ カードを追加</button>
       </div>
@@ -38,9 +39,10 @@
       <div class="column" id="in-progress"
            ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'in-progress')">
         <div class="column-header">
-          <h2>In Progress</h2>
+          <h2>進行中</h2>
           <span class="card-count" id="count-in-progress">0</span>
         </div>
+        <div class="col-sort" id="col-sort-in-progress"></div>
         <div class="cards" id="cards-in-progress"></div>
         <button class="add-btn" onclick="openModal('in-progress')">+ カードを追加</button>
       </div>
@@ -49,9 +51,10 @@
       <div class="column" id="done"
            ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,'done')">
         <div class="column-header">
-          <h2>Done</h2>
+          <h2>完了</h2>
           <span class="card-count" id="count-done">0</span>
         </div>
+        <div class="col-sort" id="col-sort-done"></div>
         <div class="cards" id="cards-done"></div>
         <button class="add-btn" onclick="openModal('done')">+ カードを追加</button>
       </div>
@@ -164,6 +167,14 @@
       <h3>カードを追加</h3>
       <input type="text" id="card-title" placeholder="タスク名を入力..." maxlength="100">
       <textarea id="card-desc" placeholder="説明（任意）" rows="3"></textarea>
+      <div class="modal-priority">
+        <label class="priority-label">優先度</label>
+        <div class="priority-btns">
+          <button type="button" class="priority-btn priority-high" data-priority="high" onclick="selectPriority('high')">🔴 高</button>
+          <button type="button" class="priority-btn priority-medium active" data-priority="medium" onclick="selectPriority('medium')">🟡 中</button>
+          <button type="button" class="priority-btn priority-low" data-priority="low" onclick="selectPriority('low')">🟢 低</button>
+        </div>
+      </div>
       <div class="modal-buttons">
         <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
         <button class="btn-add" onclick="addCard()">追加</button>

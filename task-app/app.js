@@ -51,12 +51,60 @@ function uid() {
 
 // ===== カンバン =====
 let cards = JSON.parse(localStorage.getItem('trello-cards')) || [
-  { id: uid(), title: 'デザインを決める', desc: 'ワイヤーフレームを作成する', column: 'todo' },
-  { id: uid(), title: '要件定義書を書く', desc: '', column: 'done' },
+  { id: uid(), title: 'デザインを決める', desc: 'ワイヤーフレームを作成する', column: 'todo', priority: 'medium', createdAt: new Date().toISOString() },
+  { id: uid(), title: '要件定義書を書く', desc: '', column: 'done', priority: 'high', createdAt: new Date().toISOString(), completedAt: new Date().toISOString() },
 ];
 
 let currentColumn = '';
 let dragCardId = '';
+let insertTarget = null; // { id, position: 'before'|'after', column }
+let selectedPriority = 'medium';
+const sortModes = { todo: 'default', 'in-progress': 'default', done: 'default' };
+const SORT_OPTIONS = [
+  { key: 'default',  label: '追加順' },
+  { key: 'priority', label: '優先度' },
+  { key: 'new',      label: '新しい順' },
+];
+
+function setSortMode(col, mode) {
+  sortModes[col] = mode;
+  renderColSort(col);
+  renderBoard();
+}
+
+function renderColSort(col) {
+  const el = document.getElementById(`col-sort-${col}`);
+  if (!el) return;
+  el.innerHTML = SORT_OPTIONS.map(o =>
+    `<button class="col-sort-btn${sortModes[col] === o.key ? ' active' : ''}"
+      onclick="setSortMode('${col}','${o.key}')">${o.label}</button>`
+  ).join('');
+}
+
+function sortedCards(col, colCards) {
+  const mode = sortModes[col];
+  if (mode === 'priority') {
+    const order = { high: 0, medium: 1, low: 2 };
+    return [...colCards].sort((a, b) => (order[a.priority || 'medium']) - (order[b.priority || 'medium']));
+  }
+  if (mode === 'new') {
+    return [...colCards].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  }
+  return colCards;
+}
+
+function formatCardDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function selectPriority(p) {
+  selectedPriority = p;
+  document.querySelectorAll('.priority-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.priority === p);
+  });
+}
 
 function saveCards() {
   localStorage.setItem('trello-cards', JSON.stringify(cards));
@@ -67,8 +115,9 @@ function renderBoard() {
     const container = document.getElementById(`cards-${col}`);
     const colCards = cards.filter(c => c.column === col);
     container.innerHTML = '';
-    colCards.forEach(card => container.appendChild(createCardEl(card)));
+    sortedCards(col, colCards).forEach(card => container.appendChild(createCardEl(card)));
     document.getElementById(`count-${col}`).textContent = colCards.length;
+    renderColSort(col);
   });
 }
 
@@ -77,6 +126,8 @@ function getNextColumn(col) {
   const idx = order.indexOf(col);
   return idx < order.length - 1 ? order[idx + 1] : null;
 }
+
+const PRIORITY_LABEL = { high: '🔴 高', medium: '🟡 中', low: '🟢 低' };
 
 function createCardEl(card) {
   const el = document.createElement('div');
@@ -88,10 +139,16 @@ function createCardEl(card) {
   const moveBtn = next
     ? `<button class="btn-move" onclick="moveCard('${card.id}','${next}')" title="次へ">→</button>`
     : '';
+  const priority = card.priority || 'medium';
 
   el.innerHTML = `
+    <span class="priority-badge ${priority}">${PRIORITY_LABEL[priority]}</span>
     <div class="card-title">${esc(card.title)}</div>
     ${card.desc ? `<div class="card-desc">${esc(card.desc)}</div>` : ''}
+    <div class="card-dates">
+      ${card.createdAt ? `<span class="card-date">📅 追加：${formatCardDate(card.createdAt)}</span>` : ''}
+      ${card.completedAt ? `<span class="card-date-done">✅ 完了：${formatCardDate(card.completedAt)}</span>` : ''}
+    </div>
     <div class="card-footer">
       ${moveBtn}
       <button class="btn-delete" onclick="deleteCard('${card.id}')" title="削除">✕</button>
@@ -107,6 +164,46 @@ function createCardEl(card) {
   el.addEventListener('dragend', () => {
     el.classList.remove('dragging');
     document.querySelectorAll('.column').forEach(c => c.classList.remove('drag-over'));
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-insert-before', 'drag-insert-after'));
+    insertTarget = null;
+  });
+
+  el.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-insert-before', 'drag-insert-after'));
+    const rect = el.getBoundingClientRect();
+    if (e.clientY < rect.top + rect.height / 2) {
+      el.classList.add('drag-insert-before');
+      insertTarget = { id: card.id, position: 'before', column: card.column };
+    } else {
+      el.classList.add('drag-insert-after');
+      insertTarget = { id: card.id, position: 'after', column: card.column };
+    }
+  });
+
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    el.classList.remove('drag-insert-before', 'drag-insert-after');
+    if (!dragCardId || dragCardId === card.id) { insertTarget = null; dragCardId = ''; return; }
+    const src = cards.find(c => c.id === dragCardId);
+    if (!src) return;
+    cards = cards.filter(c => c.id !== dragCardId);
+    const targetIdx = cards.findIndex(c => c.id === card.id);
+    const insertIdx = insertTarget?.position === 'after' ? targetIdx + 1 : targetIdx;
+    src.column = card.column;
+    if (card.column === 'done') {
+      src.completedAt = new Date().toISOString();
+      showCelebration();
+    } else {
+      delete src.completedAt;
+    }
+    cards.splice(insertIdx, 0, src);
+    saveCards();
+    renderBoard();
+    dragCardId = '';
+    insertTarget = null;
   });
 
   return el;
@@ -116,7 +213,12 @@ function moveCard(id, targetColumn) {
   const card = cards.find(c => c.id === id);
   if (!card) return;
   card.column = targetColumn;
-  if (targetColumn === 'done') showCelebration();
+  if (targetColumn === 'done') {
+    card.completedAt = new Date().toISOString();
+    showCelebration();
+  } else {
+    delete card.completedAt;
+  }
   saveCards();
   renderBoard();
 }
@@ -132,6 +234,7 @@ function openModal(column) {
   currentColumn = column;
   document.getElementById('card-title').value = '';
   document.getElementById('card-desc').value = '';
+  selectPriority('medium');
   document.getElementById('modal').classList.add('open');
   setTimeout(() => document.getElementById('card-title').focus(), 50);
 }
@@ -149,7 +252,7 @@ function addCard() {
   const title = document.getElementById('card-title').value.trim();
   if (!title) { document.getElementById('card-title').focus(); return; }
   const desc = document.getElementById('card-desc').value.trim();
-  cards.push({ id: uid(), title, desc, column: currentColumn });
+  cards.push({ id: uid(), title, desc, column: currentColumn, priority: selectedPriority, createdAt: new Date().toISOString() });
   saveCards();
   renderBoard();
   closeModal();
@@ -169,10 +272,17 @@ function onDrop(e, targetColumn) {
   e.preventDefault();
   e.currentTarget.classList.remove('drag-over');
   if (!dragCardId) return;
+  // カード上でのdropはcard側で処理済み
+  if (insertTarget) { insertTarget = null; dragCardId = ''; return; }
   const card = cards.find(c => c.id === dragCardId);
   if (card && card.column !== targetColumn) {
     card.column = targetColumn;
-    if (targetColumn === 'done') showCelebration();
+    if (targetColumn === 'done') {
+      card.completedAt = new Date().toISOString();
+      showCelebration();
+    } else {
+      delete card.completedAt;
+    }
     saveCards();
     renderBoard();
   }
