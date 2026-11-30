@@ -59,16 +59,28 @@ let currentColumn = '';
 let dragCardId = '';
 let insertTarget = null; // { id, position: 'before'|'after', column }
 let selectedPriority = 'medium';
-const sortModes = { todo: 'default', 'in-progress': 'default', done: 'default' };
 const SORT_OPTIONS = [
-  { key: 'default',  label: '追加順' },
-  { key: 'priority', label: '優先度' },
-  { key: 'new',      label: '新しい順' },
+  { key: 'priority', label: '🔴 優先度順' },
+  { key: 'new',      label: '🕐 新しい順' },
+  { key: 'old',      label: '🕐 古い順' },
 ];
 
-function setSortMode(col, mode) {
-  sortModes[col] = mode;
-  renderColSort(col);
+// ソートを配列に直接適用（一度だけ実行するアクション型）
+function applySort(col, mode) {
+  const colCards = cards.filter(c => c.column === col);
+  let sorted;
+  if (mode === 'priority') {
+    const order = { high: 0, medium: 1, low: 2 };
+    sorted = [...colCards].sort((a, b) => (order[a.priority || 'medium']) - (order[b.priority || 'medium']));
+  } else if (mode === 'new') {
+    sorted = [...colCards].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  } else {
+    sorted = [...colCards].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+  }
+  // cards配列内でそのカラムの並び順だけ置き換える
+  let idx = 0;
+  cards = cards.map(c => c.column === col ? sorted[idx++] : c);
+  saveCards();
   renderBoard();
 }
 
@@ -76,21 +88,8 @@ function renderColSort(col) {
   const el = document.getElementById(`col-sort-${col}`);
   if (!el) return;
   el.innerHTML = SORT_OPTIONS.map(o =>
-    `<button class="col-sort-btn${sortModes[col] === o.key ? ' active' : ''}"
-      onclick="setSortMode('${col}','${o.key}')">${o.label}</button>`
+    `<button class="col-sort-btn" onclick="applySort('${col}','${o.key}')">${o.label}</button>`
   ).join('');
-}
-
-function sortedCards(col, colCards) {
-  const mode = sortModes[col];
-  if (mode === 'priority') {
-    const order = { high: 0, medium: 1, low: 2 };
-    return [...colCards].sort((a, b) => (order[a.priority || 'medium']) - (order[b.priority || 'medium']));
-  }
-  if (mode === 'new') {
-    return [...colCards].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-  }
-  return colCards;
 }
 
 function formatCardDate(iso) {
@@ -115,7 +114,7 @@ function renderBoard() {
     const container = document.getElementById(`cards-${col}`);
     const colCards = cards.filter(c => c.column === col);
     container.innerHTML = '';
-    sortedCards(col, colCards).forEach(card => container.appendChild(createCardEl(card)));
+    colCards.forEach(card => container.appendChild(createCardEl(card)));
     document.getElementById(`count-${col}`).textContent = colCards.length;
     renderColSort(col);
   });

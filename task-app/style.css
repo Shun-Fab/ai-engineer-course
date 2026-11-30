@@ -265,9 +265,10 @@ header {
   color: #172b4d;
 }
 
-.col-sort-btn.active {
+.col-sort-btn:active {
   background: #0079bf;
   color: white;
+  transform: scale(0.96);
 }
 
 /* ===== 優先度バッジ ===== */
