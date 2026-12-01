@@ -1,0 +1,40 @@
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 10px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.title {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.date {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding: 40px;
+  font-size: 16px;
+  color: white;
+}
+
+.error {
+  color: #ffcdd2;
+}

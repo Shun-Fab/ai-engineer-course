@@ -1,0 +1,104 @@
+.column {
+  background-color: #ebecf0;
+  border-radius: 10px;
+  width: 280px;
+  min-width: 280px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 90px);
+  transition: background-color 0.15s;
+}
+
+.column.dragOver {
+  background-color: #c0e3ff;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+}
+
+.heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.count {
+  background-color: #c1c7d0;
+  color: #42526e;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  min-width: 24px;
+  text-align: center;
+}
+
+.sortBtns {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sortBtn {
+  background: rgba(9, 30, 66, 0.08);
+  border: none;
+  color: #5e6c84;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sortBtn:hover {
+  background: rgba(9, 30, 66, 0.16);
+  color: #172b4d;
+}
+
+.sortBtn:active {
+  background: #0079bf;
+  color: white;
+  transform: scale(0.96);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 4px;
+}
+
+.addBtn {
+  background: none;
+  border: none;
+  color: #5e6c84;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s, color 0.15s;
+}
+
+.addBtn:hover {
+  background-color: rgba(9, 30, 66, 0.1);
+  color: #172b4d;
+}
+
+@media (max-width: 767px) {
+  .column {
+    width: 100%;
+    min-width: unset;
+    max-height: none;
+  }
+}
