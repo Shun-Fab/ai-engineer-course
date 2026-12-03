@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/task-management
+    username: task_user
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
