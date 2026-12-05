@@ -1,0 +1,110 @@
+.card {
+  background-color: white;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  cursor: grab;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.badge.high   { background: #fce9e7; color: #9e2a1c; }
+.badge.medium { background: #fff9e0; color: #7a5c00; }
+.badge.low    { background: #e3f9e5; color: #26712b; }
+
+.cardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.cardDesc {
+  font-size: 12px;
+  color: #6b778c;
+  line-height: 1.4;
+  word-break: break-word;
+  margin-bottom: 4px;
+}
+
+.dates {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.dateCreated {
+  font-size: 11px;
+  color: #97a0af;
+}
+
+.dateDone {
+  font-size: 11px;
+  color: #61bd4f;
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.btnMove {
+  background: #e4e9f2;
+  border: none;
+  color: #42526e;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: none;
+  transition: background 0.15s;
+}
+
+.btnMove:hover {
+  background: #c1c7d0;
+}
+
+.btnDelete {
+  background: none;
+  border: none;
+  color: #c1c7d0;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: auto;
+  transition: color 0.15s, background 0.15s;
+}
+
+.btnDelete:hover {
+  color: #eb5a46;
+  background-color: #fce9e7;
+}
+
+@media (max-width: 767px) {
+  .btnMove {
+    display: inline-block;
+  }
+}
