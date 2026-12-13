@@ -17,21 +17,37 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (taskRepository.count() == 0) {
-            Task task1 = new Task();
-            task1.setTitle("プロジェクト計画を作成する");
-            task1.setColumnName("todo");
+            String[][] todoTasks = {
+                {"プロジェクト計画を作成する", "todo"},
+                {"技術スタックを選定する", "todo"},
+                {"要件定義書をレビューする", "todo"},
+                {"CI/CDパイプラインを構築する", "todo"},
+                {"ユーザー認証機能を設計する", "todo"},
+            };
 
-            Task task2 = new Task();
-            task2.setTitle("データベース設計を完了する");
-            task2.setColumnName("in_progress");
+            String[][] inProgressTasks = {
+                {"データベース設計を完了する", "in_progress"},
+                {"REST APIのエンドポイントを実装する", "in_progress"},
+                {"フロントエンドの画面設計を進める", "in_progress"},
+                {"単体テストを作成する", "in_progress"},
+            };
 
-            Task task3 = new Task();
-            task3.setTitle("READMEを更新する");
-            task3.setColumnName("done");
+            String[][] doneTasks = {
+                {"READMEを更新する", "done"},
+                {"開発環境をDockerで構築する", "done"},
+                {"Gitリポジトリを作成する", "done"},
+                {"画面仕様書を作成する", "done"},
+            };
 
-            taskRepository.save(task1);
-            taskRepository.save(task2);
-            taskRepository.save(task3);
+            String[][][] allTasks = {todoTasks, inProgressTasks, doneTasks};
+            for (String[][] group : allTasks) {
+                for (String[] data : group) {
+                    Task task = new Task();
+                    task.setTitle(data[0]);
+                    task.setColumnName(data[1]);
+                    taskRepository.save(task);
+                }
+            }
         }
     }
 }
