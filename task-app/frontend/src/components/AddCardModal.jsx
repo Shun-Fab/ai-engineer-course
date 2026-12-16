@@ -5,6 +5,7 @@ export default function AddCardModal({ onAdd, onClose }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('medium')
+  const [deadline, setDeadline] = useState('')
   const titleRef = useRef(null)
 
   useEffect(() => {
@@ -15,11 +16,11 @@ export default function AddCardModal({ onAdd, onClose }) {
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [title, description, priority])
+  }, [title, description, priority, deadline])
 
   const handleSubmit = () => {
     if (!title.trim()) { titleRef.current?.focus(); return }
-    onAdd({ title: title.trim(), description: description.trim(), priority })
+    onAdd({ title: title.trim(), description: description.trim(), priority, deadline: deadline || null })
   }
 
   return (
@@ -44,6 +45,16 @@ export default function AddCardModal({ onAdd, onClose }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
+
+        <div className={styles.deadlineSection}>
+          <span className={styles.deadlineLabel}>期限（任意）</span>
+          <input
+            className={styles.input}
+            type="date"
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+          />
+        </div>
 
         <div className={styles.prioritySection}>
           <span className={styles.priorityLabel}>優先度</span>

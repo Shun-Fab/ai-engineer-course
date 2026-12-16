@@ -57,6 +57,12 @@
   color: #97a0af;
 }
 
+.dateDeadline {
+  font-size: 11px;
+  color: #eb5a46;
+  font-weight: 600;
+}
+
 .dateDone {
   font-size: 11px;
   color: #61bd4f;
