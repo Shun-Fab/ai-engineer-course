@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Column from './Column'
 import AddCardModal from './AddCardModal'
 import DetailModal from './DetailModal'
+import { updateTask } from '../api/tasks'
 import styles from './Board.module.css'
 
 const COLUMNS = [
@@ -56,9 +57,10 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUp
     }
     const updated = sorted.map((t, i) => ({ ...t, sortOrder: i }))
     onTasksChange(prev => prev.map(t => {
-      const u = updated.find(u => u.id === t.id)
-      return u ?? t
+      const found = updated.find(u => u.id === t.id)
+      return found ?? t
     }))
+    Promise.all(updated.map(t => updateTask(t.id, { sortOrder: t.sortOrder }))).catch(() => {})
   }
 
   return (

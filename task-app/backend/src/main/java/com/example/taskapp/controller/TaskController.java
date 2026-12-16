@@ -2,6 +2,7 @@ package com.example.taskapp.controller;
 
 import com.example.taskapp.entity.Task;
 import com.example.taskapp.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +27,7 @@ public class TaskController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Task create(@RequestBody Task task) {
+    public Task create(@Valid @RequestBody Task task) {
         return taskService.save(task);
     }
 
