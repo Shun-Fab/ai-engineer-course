@@ -1,10 +1,35 @@
 .card {
+  position: relative;
   background-color: white;
   border-radius: 8px;
   padding: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   cursor: grab;
   transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.btnDeleteTop {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+  color: #97a0af;
+}
+
+.card:hover .btnDeleteTop {
+  opacity: 1;
+}
+
+.btnDeleteTop:hover {
+  color: #eb5a46;
+  background-color: #fce9e7;
 }
 
 .card:hover {
