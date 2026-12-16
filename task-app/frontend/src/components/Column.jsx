@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import Card from './Card'
 import styles from './Column.module.css'
 
@@ -11,12 +11,12 @@ const SORT_OPTIONS = [
 export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail }) {
   const [isDragOver, setIsDragOver] = useState(false)
   const [dropIndex, setDropIndex] = useState(null)
-  const [displayTasks, setDisplayTasks] = useState([])
   const cardsRef = useRef(null)
 
-  useEffect(() => {
-    setDisplayTasks([...tasks].sort((a, b) => a.sortOrder - b.sortOrder))
-  }, [tasks])
+  const displayTasks = useMemo(
+    () => [...tasks].sort((a, b) => a.sortOrder - b.sortOrder),
+    [tasks]
+  )
 
   const handleSort = (mode) => {
     onSort(mode)

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import styles from './AddCardModal.module.css'
 
 export default function AddCardModal({ onAdd, onClose }) {
@@ -8,20 +8,23 @@ export default function AddCardModal({ onAdd, onClose }) {
   const [deadline, setDeadline] = useState('')
   const titleRef = useRef(null)
 
+  const handleSubmit = useCallback(() => {
+    if (!title.trim()) { titleRef.current?.focus(); return }
+    onAdd({ title: title.trim(), description: description.trim(), priority, deadline: deadline || null })
+  }, [title, description, priority, deadline, onAdd])
+
   useEffect(() => {
     setTimeout(() => titleRef.current?.focus(), 50)
+  }, [])
+
+  useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose()
       if (e.key === 'Enter' && e.ctrlKey) handleSubmit()
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [title, description, priority, deadline])
-
-  const handleSubmit = () => {
-    if (!title.trim()) { titleRef.current?.focus(); return }
-    onAdd({ title: title.trim(), description: description.trim(), priority, deadline: deadline || null })
-  }
+  }, [onClose, handleSubmit])
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
