@@ -17,23 +17,38 @@ export default function App() {
       .catch(() => { setError('サーバーに接続できませんでした'); setLoading(false) })
   }, [])
 
-  const handleAddCard = async (columnName, { title, description, priority }) => {
+  const handleAddCard = async (columnName, { title, description, priority, deadline }) => {
     const sortOrder = tasks.filter(t => t.columnName === columnName).length
-    const newTask = await createTask({ title, description, columnName, priority, sortOrder })
+    const newTask = await createTask({ title, description, columnName, priority, deadline, sortOrder })
     setTasks(prev => [...prev, newTask])
   }
 
-  const handleMoveCard = async (taskId, targetColumn) => {
+  const handleMoveCard = async (taskId, targetColumn, dropIndex) => {
     const task = tasks.find(t => t.id === taskId)
     if (!task || task.columnName === targetColumn) return
 
     const willBeDone = targetColumn === 'done'
-    const sortOrder = tasks.filter(t => t.columnName === targetColumn).length
+    const sourceColumn = task.columnName
 
-    // 楽観的更新
-    setTasks(prev => prev.map(t =>
-      t.id === taskId ? { ...t, columnName: targetColumn, sortOrder } : t
-    ))
+    const sourceTasks = [...tasks]
+      .filter(t => t.columnName === sourceColumn && t.id !== taskId)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((t, i) => ({ ...t, sortOrder: i }))
+
+    const targetTasks = [...tasks]
+      .filter(t => t.columnName === targetColumn)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+
+    const insertAt = dropIndex != null ? dropIndex : targetTasks.length
+    targetTasks.splice(insertAt, 0, { ...task, columnName: targetColumn })
+    const reorderedTarget = targetTasks.map((t, i) => ({ ...t, sortOrder: i }))
+
+    const allUpdated = [...sourceTasks, ...reorderedTarget]
+
+    setTasks(prev => prev.map(t => {
+      const u = allUpdated.find(u => u.id === t.id)
+      return u ?? t
+    }))
 
     if (willBeDone) {
       setShowCelebration(true)
@@ -41,10 +56,51 @@ export default function App() {
     }
 
     try {
-      const updated = await updateTask(taskId, { columnName: targetColumn, sortOrder })
-      setTasks(prev => prev.map(t => t.id === taskId ? updated : t))
+      await Promise.all(
+        allUpdated.map(t => updateTask(t.id, { columnName: t.columnName, sortOrder: t.sortOrder }))
+      )
     } catch {
-      setTasks(prev => prev.map(t => t.id === taskId ? task : t))
+      getTasks().then(setTasks)
+    }
+  }
+
+  const handleUpdateCard = async (taskId, updates) => {
+    const updated = await updateTask(taskId, updates)
+    setTasks(prev => prev.map(t => t.id === taskId ? updated : t))
+
+    if (updates.columnName === 'done') {
+      const task = tasks.find(t => t.id === taskId)
+      if (task && task.columnName !== 'done') {
+        setShowCelebration(true)
+        setTimeout(() => setShowCelebration(false), 2300)
+      }
+    }
+  }
+
+  const handleReorderCard = async (taskId, columnId, dropIndex) => {
+    const colTasks = [...tasks]
+      .filter(t => t.columnName === columnId)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+
+    const draggedIndex = colTasks.findIndex(t => t.id === taskId)
+    if (draggedIndex === -1 || draggedIndex === dropIndex) return
+
+    const adjusted = dropIndex > draggedIndex ? dropIndex - 1 : dropIndex
+    const [moved] = colTasks.splice(draggedIndex, 1)
+    colTasks.splice(adjusted, 0, moved)
+
+    const reordered = colTasks.map((t, i) => ({ ...t, sortOrder: i }))
+    setTasks(prev => prev.map(t => {
+      const r = reordered.find(r => r.id === t.id)
+      return r ?? t
+    }))
+
+    try {
+      await Promise.all(
+        reordered.map(t => updateTask(t.id, { sortOrder: t.sortOrder }))
+      )
+    } catch {
+      getTasks().then(setTasks)
     }
   }
 
@@ -75,6 +131,8 @@ export default function App() {
           onAddCard={handleAddCard}
           onMoveCard={handleMoveCard}
           onDeleteCard={handleDeleteCard}
+          onUpdateCard={handleUpdateCard}
+          onReorderCard={handleReorderCard}
           onTasksChange={setTasks}
         />
       )}

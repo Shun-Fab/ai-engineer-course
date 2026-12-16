@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Column from './Column'
 import AddCardModal from './AddCardModal'
+import DetailModal from './DetailModal'
 import styles from './Board.module.css'
 
 const COLUMNS = [
@@ -9,8 +10,9 @@ const COLUMNS = [
   { id: 'done', label: '完了' },
 ]
 
-export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onTasksChange }) {
+export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange }) {
   const [modalColumn, setModalColumn] = useState(null)
+  const [detailTask, setDetailTask] = useState(null)
   const dragCardId = useRef(null)
 
   const handleDragStart = (taskId) => {
@@ -21,10 +23,19 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onTa
     dragCardId.current = null
   }
 
-  const handleDrop = (columnId) => {
+  const handleDrop = (columnId, dropIndex) => {
     if (!dragCardId.current) return
-    onMoveCard(dragCardId.current, columnId)
+    const taskId = dragCardId.current
     dragCardId.current = null
+
+    const draggedTask = tasks.find(t => t.id === taskId)
+    if (!draggedTask) return
+
+    if (draggedTask.columnName === columnId) {
+      onReorderCard(taskId, columnId, dropIndex)
+    } else {
+      onMoveCard(taskId, columnId, dropIndex)
+    }
   }
 
   const handleAddCard = (data) => {
@@ -63,8 +74,9 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onTa
             onMoveCard={onMoveCard}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
-            onDrop={() => handleDrop(col.id)}
+            onDrop={(dropIndex) => handleDrop(col.id, dropIndex)}
             onSort={(mode) => handleSortColumn(col.id, mode)}
+            onOpenDetail={setDetailTask}
           />
         ))}
       </main>
@@ -73,6 +85,14 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onTa
         <AddCardModal
           onAdd={handleAddCard}
           onClose={() => setModalColumn(null)}
+        />
+      )}
+
+      {detailTask && (
+        <DetailModal
+          task={detailTask}
+          onUpdate={onUpdateCard}
+          onClose={() => setDetailTask(null)}
         />
       )}
     </>

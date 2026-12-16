@@ -44,6 +44,18 @@
   border-color: #0079bf;
 }
 
+.deadlineSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deadlineLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #42526e;
+}
+
 .prioritySection {
   display: flex;
   flex-direction: column;
