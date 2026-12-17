@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Board from './components/Board'
 import Celebration from './components/Celebration'
-import { getTasks, createTask, updateTask, deleteTask } from './api/tasks'
+import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks } from './api/tasks'
 import { formatToday } from './utils/rokuyo'
 import styles from './App.module.css'
 
@@ -56,8 +56,8 @@ export default function App() {
     }
 
     try {
-      await Promise.all(
-        allUpdated.map(t => updateTask(t.id, { columnName: t.columnName, sortOrder: t.sortOrder }))
+      await batchUpdateTasks(
+        allUpdated.map(t => ({ id: t.id, columnName: t.columnName, sortOrder: t.sortOrder }))
       )
     } catch {
       getTasks().then(setTasks)
@@ -96,8 +96,8 @@ export default function App() {
     }))
 
     try {
-      await Promise.all(
-        reordered.map(t => updateTask(t.id, { sortOrder: t.sortOrder }))
+      await batchUpdateTasks(
+        reordered.map(t => ({ id: t.id, sortOrder: t.sortOrder }))
       )
     } catch {
       getTasks().then(setTasks)

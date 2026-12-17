@@ -71,6 +71,10 @@ http://localhost:5173
 |---------|------|------|
 | GET | `/api/tasks` | 全タスク取得 |
 | GET | `/api/tasks/{id}` | タスクをID指定で取得 |
+| POST | `/api/tasks` | タスクを新規作成 |
+| PUT | `/api/tasks/{id}` | タスクを部分更新 |
+| PATCH | `/api/tasks/batch` | タスクを一括更新（並び順・カラム） |
+| DELETE | `/api/tasks/{id}` | タスクを削除 |
 
 ## プロジェクト構成
 

@@ -7,8 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.taskapp.dto.BatchUpdateItem;
+import com.example.taskapp.dto.TaskUpdateRequest;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -39,15 +40,24 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> update(@PathVariable Long id, @RequestBody Map<String, Object> fields) {
-        return taskService.update(id, fields)
+    public ResponseEntity<Task> update(@PathVariable Long id, @Valid @RequestBody TaskUpdateRequest request) {
+        return taskService.update(id, request)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/batch")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void batchUpdate(@RequestBody List<BatchUpdateItem> items) {
+        taskService.batchUpdate(items);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        if (!taskService.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
         taskService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,12 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
+import { COLUMNS } from '../constants'
 import styles from './DetailModal.module.css'
-
-const COLUMNS = [
-  { id: 'todo', label: '未着手' },
-  { id: 'in-progress', label: '進行中' },
-  { id: 'done', label: '完了' },
-]
 
 const PRIORITIES = [
   { key: 'high', label: '🔴 高' },
