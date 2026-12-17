@@ -2,14 +2,9 @@ import { useRef, useState } from 'react'
 import Column from './Column'
 import AddCardModal from './AddCardModal'
 import DetailModal from './DetailModal'
-import { updateTask } from '../api/tasks'
+import { getTasks, batchUpdateTasks } from '../api/tasks'
+import { COLUMNS } from '../constants'
 import styles from './Board.module.css'
-
-const COLUMNS = [
-  { id: 'todo', label: '未着手' },
-  { id: 'in-progress', label: '進行中' },
-  { id: 'done', label: '完了' },
-]
 
 export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange }) {
   const [modalColumn, setModalColumn] = useState(null)
@@ -60,7 +55,8 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUp
       const found = updated.find(u => u.id === t.id)
       return found ?? t
     }))
-    Promise.all(updated.map(t => updateTask(t.id, { sortOrder: t.sortOrder }))).catch(() => {})
+    batchUpdateTasks(updated.map(t => ({ id: t.id, sortOrder: t.sortOrder })))
+      .catch(() => { getTasks().then(onTasksChange) })
   }
 
   return (

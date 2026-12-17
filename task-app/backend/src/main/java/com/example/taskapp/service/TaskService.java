@@ -4,10 +4,11 @@ import com.example.taskapp.entity.Task;
 import com.example.taskapp.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
+import com.example.taskapp.dto.BatchUpdateItem;
+import com.example.taskapp.dto.TaskUpdateRequest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -31,27 +32,26 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public Optional<Task> update(Long id, Map<String, Object> fields) {
+    public Optional<Task> update(Long id, TaskUpdateRequest request) {
         return taskRepository.findById(id).map(existing -> {
-            if (fields.containsKey("title")) {
-                existing.setTitle((String) fields.get("title"));
+            if (request.getTitle() != null) {
+                existing.setTitle(request.getTitle());
             }
-            if (fields.containsKey("description")) {
-                existing.setDescription((String) fields.get("description"));
+            if (request.getDescription() != null) {
+                existing.setDescription(request.getDescription());
             }
-            if (fields.containsKey("priority")) {
-                existing.setPriority((String) fields.get("priority"));
+            if (request.getPriority() != null) {
+                existing.setPriority(request.getPriority());
             }
-            if (fields.containsKey("sortOrder")) {
-                existing.setSortOrder(((Number) fields.get("sortOrder")).intValue());
+            if (request.getSortOrder() != null) {
+                existing.setSortOrder(request.getSortOrder());
             }
-            if (fields.containsKey("deadline")) {
-                Object dl = fields.get("deadline");
-                existing.setDeadline(dl != null ? LocalDate.parse((String) dl) : null);
+            if (request.getDeadline() != null) {
+                existing.setDeadline(LocalDate.parse(request.getDeadline()));
             }
-            if (fields.containsKey("columnName")) {
+            if (request.getColumnName() != null) {
                 String oldColumn = existing.getColumnName();
-                String newColumn = (String) fields.get("columnName");
+                String newColumn = request.getColumnName();
                 existing.setColumnName(newColumn);
 
                 if ("done".equals(newColumn) && !"done".equals(oldColumn)) {
@@ -62,6 +62,32 @@ public class TaskService {
             }
             return taskRepository.save(existing);
         });
+    }
+
+    public void batchUpdate(List<BatchUpdateItem> items) {
+        for (BatchUpdateItem item : items) {
+            taskRepository.findById(item.getId()).ifPresent(task -> {
+                if (item.getColumnName() != null) {
+                    String oldColumn = task.getColumnName();
+                    String newColumn = item.getColumnName();
+                    task.setColumnName(newColumn);
+
+                    if ("done".equals(newColumn) && !"done".equals(oldColumn)) {
+                        task.setCompletedAt(LocalDateTime.now());
+                    } else if (!"done".equals(newColumn) && "done".equals(oldColumn)) {
+                        task.setCompletedAt(null);
+                    }
+                }
+                if (item.getSortOrder() != null) {
+                    task.setSortOrder(item.getSortOrder());
+                }
+                taskRepository.save(task);
+            });
+        }
+    }
+
+    public boolean existsById(Long id) {
+        return taskRepository.existsById(id);
     }
 
     public void deleteById(Long id) {
