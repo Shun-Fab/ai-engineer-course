@@ -1,21 +1,48 @@
 import { useState, useEffect } from 'react'
 import Board from './components/Board'
 import Celebration from './components/Celebration'
+import LoginPage from './pages/LoginPage'
+import SignUpPage from './pages/SignUpPage'
 import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks } from './api/tasks'
+import { getToken, getUsername, removeToken, removeUsername } from './api/auth'
 import { formatToday } from './utils/rokuyo'
 import styles from './App.module.css'
 
 export default function App() {
+  const [user, setUser] = useState(getToken() ? getUsername() : null)
+  const [authPage, setAuthPage] = useState('login')
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showCelebration, setShowCelebration] = useState(false)
 
   useEffect(() => {
+    if (!user) { setLoading(false); return }
     getTasks()
       .then(data => { setTasks(data); setLoading(false) })
       .catch(() => { setError('サーバーに接続できませんでした'); setLoading(false) })
-  }, [])
+  }, [user])
+
+  const handleLogin = (username) => {
+    setUser(username)
+    setLoading(true)
+    setError(null)
+  }
+
+  const handleLogout = () => {
+    removeToken()
+    removeUsername()
+    setUser(null)
+    setTasks([])
+    setError(null)
+  }
+
+  if (!user) {
+    if (authPage === 'signup') {
+      return <SignUpPage onLogin={handleLogin} onSwitchToLogin={() => setAuthPage('login')} />
+    }
+    return <LoginPage onLogin={handleLogin} onSwitchToSignUp={() => setAuthPage('signup')} />
+  }
 
   const handleAddCard = async (columnName, { title, description, priority, deadline }) => {
     const sortOrder = tasks.filter(t => t.columnName === columnName).length
@@ -119,7 +146,11 @@ export default function App() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <h1 className={styles.title}>タスク管理アプリ</h1>
-          <span className={styles.date}>{formatToday()}</span>
+          <div className={styles.headerRight}>
+            <span className={styles.username}>{user} さん</span>
+            <button className={styles.logoutBtn} onClick={handleLogout}>ログアウト</button>
+            <span className={styles.date}>{formatToday()}</span>
+          </div>
         </div>
       </header>
 

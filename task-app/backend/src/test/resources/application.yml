@@ -9,3 +9,7 @@ spring:
 
 cors:
   allowed-origins: http://localhost:5173
+
+jwt:
+  secret: test-secret-key-that-is-at-least-32-characters-long
+  expiration-ms: 86400000
