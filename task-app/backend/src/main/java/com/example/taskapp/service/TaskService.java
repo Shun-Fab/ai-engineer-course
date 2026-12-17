@@ -20,20 +20,20 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public List<Task> findAll() {
-        return taskRepository.findAll();
+    public List<Task> findAllByUser(Long userId) {
+        return taskRepository.findByUserId(userId);
     }
 
-    public Optional<Task> findById(Long id) {
-        return taskRepository.findById(id);
+    public Optional<Task> findByIdAndUser(Long id, Long userId) {
+        return taskRepository.findByIdAndUserId(id, userId);
     }
 
     public Task save(Task task) {
         return taskRepository.save(task);
     }
 
-    public Optional<Task> update(Long id, TaskUpdateRequest request) {
-        return taskRepository.findById(id).map(existing -> {
+    public Optional<Task> update(Long id, Long userId, TaskUpdateRequest request) {
+        return taskRepository.findByIdAndUserId(id, userId).map(existing -> {
             if (request.getTitle() != null) {
                 existing.setTitle(request.getTitle());
             }
@@ -64,9 +64,9 @@ public class TaskService {
         });
     }
 
-    public void batchUpdate(List<BatchUpdateItem> items) {
+    public void batchUpdate(Long userId, List<BatchUpdateItem> items) {
         for (BatchUpdateItem item : items) {
-            taskRepository.findById(item.getId()).ifPresent(task -> {
+            taskRepository.findByIdAndUserId(item.getId(), userId).ifPresent(task -> {
                 if (item.getColumnName() != null) {
                     String oldColumn = task.getColumnName();
                     String newColumn = item.getColumnName();
@@ -86,11 +86,11 @@ public class TaskService {
         }
     }
 
-    public boolean existsById(Long id) {
-        return taskRepository.existsById(id);
+    public boolean existsByIdAndUser(Long id, Long userId) {
+        return taskRepository.existsByIdAndUserId(id, userId);
     }
 
-    public void deleteById(Long id) {
-        taskRepository.deleteById(id);
+    public void deleteByIdAndUser(Long id, Long userId) {
+        taskRepository.findByIdAndUserId(id, userId).ifPresent(taskRepository::delete);
     }
 }
