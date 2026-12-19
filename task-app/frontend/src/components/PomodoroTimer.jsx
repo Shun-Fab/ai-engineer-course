@@ -210,8 +210,8 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
 
       {cleared ? (
         <div className={styles.clearDisplay}>
-          <div className={styles.clearEmoji}>🎉</div>
-          <div className={styles.clearText}>クリア！</div>
+          <div className={styles.clearEmoji}>{timerMode === 'countdown' ? '🎉' : '☕'}</div>
+          <div className={styles.clearText}>{timerMode === 'countdown' ? 'クリア！' : 'お疲れ様！'}</div>
         </div>
       ) : (
         <div className={styles.display}>{formatTime(seconds)}</div>
