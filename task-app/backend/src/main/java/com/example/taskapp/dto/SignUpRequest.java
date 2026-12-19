@@ -6,16 +6,16 @@ import jakarta.validation.constraints.Size;
 
 public class SignUpRequest {
 
-    @NotBlank
-    @Email
+    @NotBlank(message = "メールアドレスを入力してください")
+    @Email(message = "正しいメールアドレスを入力してください")
     private String email;
 
-    @NotBlank
-    @Size(min = 8, max = 100)
+    @NotBlank(message = "パスワードを入力してください")
+    @Size(min = 8, max = 100, message = "パスワードは8文字以上100文字以内にしてください")
     private String password;
 
-    @NotBlank
-    @Size(max = 50)
+    @NotBlank(message = "ユーザー名を入力してください")
+    @Size(max = 50, message = "ユーザー名は50文字以内にしてください")
     private String username;
 
     public String getEmail() { return email; }
