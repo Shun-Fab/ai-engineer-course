@@ -1,13 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
-import { COLUMNS } from '../constants'
+import { COLUMNS, PRIORITIES } from '../constants'
 import styles from './DetailModal.module.css'
-
-const PRIORITIES = [
-  { key: 'high', label: '🔴 高' },
-  { key: 'medium', label: '🟡 中' },
-  { key: 'low', label: '🟢 低' },
-]
 
 export default function DetailModal({ task, onUpdate, onClose }) {
   const [title, setTitle] = useState(task.title)

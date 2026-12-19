@@ -77,6 +77,13 @@
   min-height: 4px;
 }
 
+.empty {
+  text-align: center;
+  color: #97a0af;
+  font-size: 13px;
+  padding: 20px 8px;
+}
+
 .cardWrapper {
   position: relative;
 }

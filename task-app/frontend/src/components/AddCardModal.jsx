@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { PRIORITIES } from '../constants'
 import styles from './AddCardModal.module.css'
 
 export default function AddCardModal({ onAdd, onClose }) {
@@ -62,11 +63,7 @@ export default function AddCardModal({ onAdd, onClose }) {
         <div className={styles.prioritySection}>
           <span className={styles.priorityLabel}>優先度</span>
           <div className={styles.priorityBtns}>
-            {[
-              { key: 'high', label: '🔴 高' },
-              { key: 'medium', label: '🟡 中' },
-              { key: 'low', label: '🟢 低' },
-            ].map(p => (
+            {PRIORITIES.map(p => (
               <button
                 key={p.key}
                 type="button"
