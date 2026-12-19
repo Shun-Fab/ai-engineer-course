@@ -10,7 +10,7 @@ const SORT_OPTIONS = [
 
 const CARD_LIMIT = 6
 
-export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail, onDeleteColumn, onRenameColumn, onColDragStart, onColDragOver, onColDrop, onColDragEnd }) {
+export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail, onDeleteColumn, onRenameColumn, onColDragStart, onColDragOver, onColDrop, onColDragEnd, onArchiveAll, onShowArchive, archivedCount }) {
   const [isDragOver, setIsDragOver] = useState(false)
   const [dropIndex, setDropIndex] = useState(null)
   const [expanded, setExpanded] = useState(false)
@@ -109,6 +109,14 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
         )}
         <div className={styles.headerActions}>
           <span className={styles.count}>{tasks.length}</span>
+          {isDone && onArchiveAll && tasks.length > 0 && (
+            <button className={styles.archiveBtn} onClick={onArchiveAll} title="すべてアーカイブ">📦</button>
+          )}
+          {isDone && onShowArchive && archivedCount > 0 && (
+            <button className={styles.archiveLinkBtn} onClick={onShowArchive}>
+              アーカイブ済み({archivedCount})
+            </button>
+          )}
           {onDeleteColumn && (
             <button className={styles.deleteColBtn} onClick={onDeleteColumn} title="カラムを削除">✕</button>
           )}
@@ -129,23 +137,28 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
             タスクをここに追加・移動しましょう
           </div>
         )}
-        {visibleTasks.map((task, i) => (
-          <div
-            key={task.id}
-            data-card-index={i}
-            className={`${styles.cardWrapper} ${isDragOver && dropIndex === i ? styles.showIndicatorBefore : ''}`}
-          >
-            <Card
-              task={task}
-              isDone={isDone}
-              onDelete={onDeleteCard}
-              onMoveCard={onMoveCard}
-              onDragStart={() => onDragStart(task.id)}
-              onDragEnd={onDragEnd}
-              onOpenDetail={onOpenDetail}
-            />
-          </div>
-        ))}
+        {visibleTasks.map((task, i) => {
+          const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+          const isOld = isDone && task.completedAt && new Date(task.completedAt).getTime() < sevenDaysAgo
+          return (
+            <div
+              key={task.id}
+              data-card-index={i}
+              className={`${styles.cardWrapper} ${isDragOver && dropIndex === i ? styles.showIndicatorBefore : ''}`}
+            >
+              <Card
+                task={task}
+                isDone={isDone}
+                isOld={isOld}
+                onDelete={onDeleteCard}
+                onMoveCard={onMoveCard}
+                onDragStart={() => onDragStart(task.id)}
+                onDragEnd={onDragEnd}
+                onOpenDetail={onOpenDetail}
+              />
+            </div>
+          )
+        })}
         {hasMore && (
           <button className={styles.showMoreBtn} onClick={() => setExpanded(true)}>
             他 {displayTasks.length - CARD_LIMIT} 件を表示

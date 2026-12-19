@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
+    List<Task> findByUserIdAndArchived(Long userId, Boolean archived);
+
     List<Task> findByUserId(Long userId);
 
     Optional<Task> findByIdAndUserId(Long id, Long userId);

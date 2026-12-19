@@ -71,6 +71,39 @@
   text-align: center;
 }
 
+.archiveBtn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.column:hover .archiveBtn {
+  opacity: 1;
+}
+
+.archiveBtn:hover {
+  background: #ebecf0;
+}
+
+.archiveLinkBtn {
+  background: none;
+  border: none;
+  color: #0079bf;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-decoration: underline;
+}
+
+.archiveLinkBtn:hover {
+  color: #026aa7;
+}
+
 .deleteColBtn {
   background: none;
   border: none;

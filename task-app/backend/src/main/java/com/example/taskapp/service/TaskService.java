@@ -21,7 +21,25 @@ public class TaskService {
     }
 
     public List<Task> findAllByUser(Long userId) {
-        return taskRepository.findByUserId(userId);
+        return taskRepository.findByUserIdAndArchived(userId, false);
+    }
+
+    public List<Task> findArchivedByUser(Long userId) {
+        return taskRepository.findByUserIdAndArchived(userId, true);
+    }
+
+    public Optional<Task> archive(Long id, Long userId) {
+        return taskRepository.findByIdAndUserId(id, userId).map(task -> {
+            task.setArchived(true);
+            return taskRepository.save(task);
+        });
+    }
+
+    public Optional<Task> restore(Long id, Long userId) {
+        return taskRepository.findByIdAndUserId(id, userId).map(task -> {
+            task.setArchived(false);
+            return taskRepository.save(task);
+        });
     }
 
     public Optional<Task> findByIdAndUser(Long id, Long userId) {

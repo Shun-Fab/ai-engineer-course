@@ -52,6 +52,10 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
+.card.old {
+  opacity: 0.55;
+}
+
 .card.overdue {
   border-left: 3px solid #eb5a46;
 }

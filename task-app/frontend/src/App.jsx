@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Board from './components/Board'
 import Calendar from './components/Calendar'
 import Budget from './components/Budget'
-import Celebration from './components/Celebration'
+import Celebration, { getLevel } from './components/Celebration'
+import PomodoroTimer from './components/PomodoroTimer'
+import ArchiveModal from './components/ArchiveModal'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
-import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks, getColumns, createColumn, deleteColumn, updateColumn, reorderColumns } from './api/tasks'
+import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks, getColumns, createColumn, deleteColumn, updateColumn, reorderColumns, archiveTask, restoreTask, getArchivedTasks } from './api/tasks'
 import { getToken, getUsername, removeToken, removeUsername } from './api/auth'
 import ConfirmDialog from './components/ConfirmDialog'
 import { formatToday } from './utils/rokuyo'
@@ -20,14 +22,29 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showCelebration, setShowCelebration] = useState(false)
+  const [archivedTasks, setArchivedTasks] = useState([])
+  const [showArchive, setShowArchive] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
+
+  const monthlyCount = useMemo(() => {
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+    return tasks.filter(t =>
+      t.columnName === 'done' && t.completedAt && new Date(t.completedAt) >= monthStart
+    ).length + archivedTasks.filter(t =>
+      t.completedAt && new Date(t.completedAt) >= monthStart
+    ).length
+  }, [tasks, archivedTasks])
+
+  const level = getLevel(monthlyCount)
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
-    Promise.all([getTasks(), getColumns()])
-      .then(([taskData, colData]) => {
+    Promise.all([getTasks(), getColumns(), getArchivedTasks()])
+      .then(([taskData, colData, archivedData]) => {
         setTasks(taskData)
         setColumns(colData.map(c => ({ id: c.columnId, label: c.label, dbId: c.id, deletable: c.deletable })))
+        setArchivedTasks(archivedData)
         setLoading(false)
       })
       .catch(() => { setError('サーバーに接続できませんでした'); setLoading(false) })
@@ -188,6 +205,25 @@ export default function App() {
     }
   }
 
+  const handleArchiveAll = async () => {
+    const doneTasks = tasks.filter(t => t.columnName === 'done')
+    for (const t of doneTasks) {
+      await archiveTask(t.id)
+    }
+    setArchivedTasks(prev => [...prev, ...doneTasks.map(t => ({ ...t, archived: true }))])
+    setTasks(prev => prev.filter(t => t.columnName !== 'done'))
+  }
+
+  const handleRestore = async (taskId) => {
+    const restored = await restoreTask(taskId)
+    setArchivedTasks(prev => prev.filter(t => t.id !== taskId))
+    setTasks(prev => [...prev, { ...restored, archived: false }])
+  }
+
+  const handlePomodoroComplete = (taskId) => {
+    handleMoveCard(taskId, 'done')
+  }
+
   const handleDeleteCard = (taskId) => {
     setConfirmTarget(taskId)
   }
@@ -217,6 +253,7 @@ export default function App() {
               onClick={() => setView('budget')}>家計簿</button>
           </nav>
           <div className={styles.headerRight}>
+            <span className={styles.levelBadge}>{level.badge} {monthlyCount}タスク完了</span>
             <span className={styles.username}>{user} さん</span>
             <button className={styles.logoutBtn} onClick={handleLogout}>ログアウト</button>
             <span className={styles.date}>{formatToday()}</span>
@@ -242,6 +279,9 @@ export default function App() {
               onDeleteColumn={handleDeleteColumn}
               onRenameColumn={handleRenameColumn}
               onReorderColumns={handleReorderColumns}
+              onArchiveAll={handleArchiveAll}
+              onShowArchive={() => setShowArchive(true)}
+              archivedCount={archivedTasks.length}
             />
           )}
         </>
@@ -249,7 +289,16 @@ export default function App() {
       {view === 'calendar' && <Calendar tasks={tasks} />}
       {view === 'budget' && <Budget />}
 
-      <Celebration show={showCelebration} />
+      <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} />
+
+      <Celebration show={showCelebration} monthlyCount={monthlyCount} />
+      {showArchive && (
+        <ArchiveModal
+          archivedTasks={archivedTasks}
+          onRestore={handleRestore}
+          onClose={() => setShowArchive(false)}
+        />
+      )}
       {confirmTarget && (
         <ConfirmDialog
           message="このカードを削除しますか？"
