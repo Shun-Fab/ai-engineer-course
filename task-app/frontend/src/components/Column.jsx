@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
 import Card from './Card'
+import { COLUMN_IDS } from '../constants'
 import styles from './Column.module.css'
 
 const SORT_OPTIONS = [
@@ -59,10 +60,11 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
     onDrop(idx)
   }
 
+  const isDone = column.id === 'done'
+
   const getNextColumn = () => {
-    const order = ['todo', 'in-progress', 'done']
-    const idx = order.indexOf(column.id)
-    return idx < order.length - 1 ? order[idx + 1] : null
+    const idx = COLUMN_IDS.indexOf(column.id)
+    return idx < COLUMN_IDS.length - 1 ? COLUMN_IDS[idx + 1] : null
   }
 
   return (
@@ -86,6 +88,11 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
       </div>
 
       <div className={styles.cards} ref={cardsRef}>
+        {displayTasks.length === 0 && (
+          <div className={styles.empty}>
+            {isDone ? 'まだ完了したタスクはありません' : 'カードを追加してみましょう'}
+          </div>
+        )}
         {displayTasks.map((task, i) => (
           <div
             key={task.id}
@@ -95,6 +102,7 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
             <Card
               task={task}
               nextColumn={getNextColumn()}
+              isDone={isDone}
               onDelete={onDeleteCard}
               onMoveCard={onMoveCard}
               onDragStart={() => onDragStart(task.id)}

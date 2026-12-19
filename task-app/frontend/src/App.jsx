@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Board from './components/Board'
 import Calendar from './components/Calendar'
+import Budget from './components/Budget'
 import Celebration from './components/Celebration'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
@@ -57,6 +58,7 @@ export default function App() {
   const handleMoveCard = async (taskId, targetColumn, dropIndex) => {
     const task = tasks.find(t => t.id === taskId)
     if (!task || task.columnName === targetColumn) return
+    if (task.columnName === 'done') return
 
     const willBeDone = targetColumn === 'done'
     const sourceColumn = task.columnName
@@ -160,6 +162,8 @@ export default function App() {
               onClick={() => setView('board')}>ボード</button>
             <button className={`${styles.tab} ${view === 'calendar' ? styles.tabActive : ''}`}
               onClick={() => setView('calendar')}>カレンダー</button>
+            <button className={`${styles.tab} ${view === 'budget' ? styles.tabActive : ''}`}
+              onClick={() => setView('budget')}>家計簿</button>
           </nav>
           <div className={styles.headerRight}>
             <span className={styles.username}>{user} さん</span>
@@ -187,6 +191,7 @@ export default function App() {
         </>
       )}
       {view === 'calendar' && <Calendar tasks={tasks} />}
+      {view === 'budget' && <Budget />}
 
       <Celebration show={showCelebration} />
       {confirmTarget && (

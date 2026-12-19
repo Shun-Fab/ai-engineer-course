@@ -1,13 +1,19 @@
 import { useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
+import { PRIORITY_LABEL } from '../constants'
 import styles from './Card.module.css'
 
-const PRIORITY_LABEL = { high: '🔴 高', medium: '🟡 中', low: '🟢 低' }
-
-export default function Card({ task, nextColumn, onDelete, onMoveCard, onDragStart, onDragEnd, onOpenDetail }) {
+export default function Card({ task, nextColumn, isDone, onDelete, onMoveCard, onDragStart, onDragEnd, onOpenDetail }) {
   const didDrag = useRef(false)
+  const isOverdue = !isDone && task.deadline &&
+    new Date(task.deadline + 'T23:59:59') < new Date()
 
   const handleDragStart = (e) => {
+    if (isDone) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
     didDrag.current = true
     e.dataTransfer.effectAllowed = 'move'
     onDragStart()
@@ -23,7 +29,7 @@ export default function Card({ task, nextColumn, onDelete, onMoveCard, onDragSta
 
   return (
     <div
-      className={styles.card}
+      className={`${styles.card} ${isDone ? styles.done : ''} ${isOverdue ? styles.overdue : ''}`}
       draggable
       onDragStart={handleDragStart}
       onDragEnd={() => { didDrag.current = true; onDragEnd() }}
@@ -58,7 +64,10 @@ export default function Card({ task, nextColumn, onDelete, onMoveCard, onDragSta
           <span className={styles.dateCreated}>📅 追加：{formatDate(task.createdAt)}</span>
         )}
         {task.deadline && (
-          <span className={styles.dateDeadline}>⏰ 期限：{task.deadline}</span>
+          <span className={`${styles.dateDeadline} ${isOverdue ? styles.overdueText : ''}`}>
+            {isOverdue ? '🚨' : '⏰'} 期限：{task.deadline}
+            {isOverdue && ' （期限切れ）'}
+          </span>
         )}
         {task.completedAt && (
           <span className={styles.dateDone}>✅ 完了：{formatDate(task.completedAt)}</span>
