@@ -253,7 +253,13 @@ export default function App() {
               onClick={() => setView('budget')}>家計簿</button>
           </nav>
           <div className={styles.headerRight}>
-            <span className={styles.levelBadge}>{level.badge} {monthlyCount}タスク完了</span>
+            <span className={styles.levelBadge}>
+              {level.badge} {monthlyCount}完了
+              <span className={styles.gaugeWrap}>
+                <span className={styles.gaugeFill} style={{ width: `${level.progress * 100}%` }} />
+              </span>
+              {level.nextName && <span className={styles.nextLevel}>→{level.nextMin}</span>}
+            </span>
             <span className={styles.username}>{user} さん</span>
             <button className={styles.logoutBtn} onClick={handleLogout}>ログアウト</button>
             <span className={styles.date}>{formatToday()}</span>

@@ -13,9 +13,16 @@ const MILESTONES = [5, 10, 20, 50, 100, 200]
 
 export function getLevel(count) {
   for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (count >= LEVELS[i].min) return LEVELS[i]
+    if (count >= LEVELS[i].min) {
+      const current = LEVELS[i]
+      const next = LEVELS[i + 1]
+      const progress = next
+        ? (count - current.min) / (next.min - current.min)
+        : 1
+      return { ...current, progress: Math.min(progress, 1), nextMin: next?.min || null, nextName: next?.name || null }
+    }
   }
-  return LEVELS[0]
+  return { ...LEVELS[0], progress: 0, nextMin: LEVELS[1].min, nextName: LEVELS[1].name }
 }
 
 export default function Celebration({ show, monthlyCount }) {

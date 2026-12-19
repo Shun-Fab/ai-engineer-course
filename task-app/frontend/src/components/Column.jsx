@@ -174,9 +174,11 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
         )}
       </div>
 
-      <button className={styles.addBtn} onClick={onOpenModal}>
-        + カードを追加
-      </button>
+      {!isDone && (
+        <button className={styles.addBtn} onClick={onOpenModal}>
+          + カードを追加
+        </button>
+      )}
     </div>
   )
 }

@@ -2,18 +2,19 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { savePomodoroRecord } from '../api/pomodoro'
 import styles from './PomodoroTimer.module.css'
 
-const WORK_MINUTES = 25
-const BREAK_MINUTES = 5
+const PRESETS = [15, 20, 25, 30, 45, 60]
 
 export default function PomodoroTimer({ tasks, onMoveToComplete }) {
   const [minimized, setMinimized] = useState(true)
-  const [mode, setMode] = useState('work')
-  const [seconds, setSeconds] = useState(WORK_MINUTES * 60)
+  const [timerMode, setTimerMode] = useState('countdown')
+  const [workMinutes, setWorkMinutes] = useState(25)
+  const [seconds, setSeconds] = useState(25 * 60)
   const [running, setRunning] = useState(false)
   const [cycle, setCycle] = useState(0)
   const [selectedTask, setSelectedTask] = useState(null)
   const [showTaskPicker, setShowTaskPicker] = useState(false)
   const [showComplete, setShowComplete] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const intervalRef = useRef(null)
   const startTimeRef = useRef(null)
 
@@ -27,13 +28,12 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
 
   const notify = useCallback((title, body) => {
     if (Notification.permission === 'granted') {
-      new Notification(title, { body, icon: '🍅' })
+      new Notification(title, { body })
     }
   }, [])
 
-  const saveRecord = useCallback(async () => {
+  const saveRecord = useCallback(async (duration) => {
     const now = new Date()
-    const duration = mode === 'work' ? WORK_MINUTES : BREAK_MINUTES
     try {
       await savePomodoroRecord({
         taskId: selectedTask?.id || null,
@@ -42,42 +42,37 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
         duration,
         recordDate: now.toISOString().split('T')[0]
       })
-    } catch { /* ignore save errors */ }
-  }, [mode, selectedTask])
+    } catch { /* ignore */ }
+  }, [selectedTask])
 
-  const handleTimerEnd = useCallback(async () => {
+  const handleCountdownEnd = useCallback(async () => {
     setRunning(false)
     clearInterval(intervalRef.current)
-
-    if (mode === 'work') {
-      await saveRecord()
-      notify('ポモドーロ完了！', `${WORK_MINUTES}分の集中タイム終了。休憩しましょう！`)
-      setCycle(c => c + 1)
-      if (selectedTask) {
-        setShowComplete(true)
-      }
-      setMode('break')
-      setSeconds(BREAK_MINUTES * 60)
-    } else {
-      notify('休憩終了！', '次の集中タイムを始めましょう！')
-      setMode('work')
-      setSeconds(WORK_MINUTES * 60)
+    await saveRecord(workMinutes)
+    notify('ポモドーロ完了！', `${workMinutes}分の集中タイム終了！`)
+    setCycle(c => c + 1)
+    if (selectedTask) {
+      setShowComplete(true)
     }
-  }, [mode, saveRecord, notify, selectedTask])
+  }, [workMinutes, saveRecord, notify, selectedTask])
 
   useEffect(() => {
     if (!running) return
     intervalRef.current = setInterval(() => {
       setSeconds(prev => {
-        if (prev <= 1) {
-          handleTimerEnd()
-          return 0
+        if (timerMode === 'countdown') {
+          if (prev <= 1) {
+            handleCountdownEnd()
+            return 0
+          }
+          return prev - 1
+        } else {
+          return prev + 1
         }
-        return prev - 1
       })
     }, 1000)
     return () => clearInterval(intervalRef.current)
-  }, [running, handleTimerEnd])
+  }, [running, timerMode, handleCountdownEnd])
 
   const start = () => {
     if (Notification.permission === 'default') {
@@ -92,12 +87,40 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
     clearInterval(intervalRef.current)
   }
 
+  const stopStopwatch = async () => {
+    setRunning(false)
+    clearInterval(intervalRef.current)
+    const elapsed = Math.floor(seconds / 60)
+    if (elapsed > 0) {
+      await saveRecord(elapsed)
+      notify('集中タイム終了！', `${elapsed}分の集中お疲れ様でした！`)
+      setCycle(c => c + 1)
+      if (selectedTask) {
+        setShowComplete(true)
+      }
+    }
+  }
+
   const reset = () => {
     setRunning(false)
     clearInterval(intervalRef.current)
-    setMode('work')
-    setSeconds(WORK_MINUTES * 60)
+    setSeconds(timerMode === 'countdown' ? workMinutes * 60 : 0)
     setShowComplete(false)
+  }
+
+  const switchMode = (mode) => {
+    if (running) return
+    setTimerMode(mode)
+    setSeconds(mode === 'countdown' ? workMinutes * 60 : 0)
+  }
+
+  const changePreset = (min) => {
+    if (running) return
+    setWorkMinutes(min)
+    if (timerMode === 'countdown') {
+      setSeconds(min * 60)
+    }
+    setShowSettings(false)
   }
 
   const handleSelectTask = (task) => {
@@ -125,10 +148,41 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
     <div className={styles.timer}>
       <div className={styles.header}>
         <span className={styles.modeLabel}>
-          {mode === 'work' ? '🍅 集中タイム' : '☕ 休憩'}
+          {timerMode === 'countdown' ? '🍅 カウントダウン' : '⏱ ストップウォッチ'}
         </span>
         <button className={styles.minimizeBtn} onClick={() => setMinimized(true)}>−</button>
       </div>
+
+      <div className={styles.modeTabs}>
+        <button
+          className={`${styles.modeTab} ${timerMode === 'countdown' ? styles.modeTabActive : ''}`}
+          onClick={() => switchMode('countdown')}
+          disabled={running}
+        >
+          ⏳ カウント
+        </button>
+        <button
+          className={`${styles.modeTab} ${timerMode === 'stopwatch' ? styles.modeTabActive : ''}`}
+          onClick={() => switchMode('stopwatch')}
+          disabled={running}
+        >
+          ⏱ ストップ
+        </button>
+      </div>
+
+      {timerMode === 'countdown' && !running && (
+        <div className={styles.presets}>
+          {PRESETS.map(min => (
+            <button
+              key={min}
+              className={`${styles.presetBtn} ${workMinutes === min ? styles.presetActive : ''}`}
+              onClick={() => changePreset(min)}
+            >
+              {min}分
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className={styles.display}>{formatTime(seconds)}</div>
 
@@ -139,13 +193,15 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
       <div className={styles.controls}>
         {!running ? (
           <button className={styles.startBtn} onClick={start}>▶ 開始</button>
+        ) : timerMode === 'stopwatch' ? (
+          <button className={styles.stopBtn} onClick={stopStopwatch}>⏹ 停止</button>
         ) : (
           <button className={styles.pauseBtn} onClick={pause}>⏸ 一時停止</button>
         )}
         <button className={styles.resetBtn} onClick={reset}>↻ リセット</button>
       </div>
 
-      {!running && mode === 'work' && (
+      {!running && (
         <div className={styles.taskPicker}>
           <button className={styles.pickBtn} onClick={() => setShowTaskPicker(!showTaskPicker)}>
             {selectedTask ? '🔄 タスク変更' : '📋 タスクを選択'}

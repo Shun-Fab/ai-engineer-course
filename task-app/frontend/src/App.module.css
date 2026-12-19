@@ -92,6 +92,31 @@
   font-size: 12px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+}
+
+.gaugeWrap {
+  display: inline-block;
+  width: 40px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.gaugeFill {
+  display: block;
+  height: 100%;
+  background: #ffd700;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.nextLevel {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
 }
 
 .loading,
