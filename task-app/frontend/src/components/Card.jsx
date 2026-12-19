@@ -3,7 +3,7 @@ import { formatDate } from '../utils/rokuyo'
 import { PRIORITY_LABEL } from '../constants'
 import styles from './Card.module.css'
 
-export default function Card({ task, nextColumn, isDone, onDelete, onMoveCard, onDragStart, onDragEnd, onOpenDetail }) {
+export default function Card({ task, isDone, onDelete, onDragStart, onDragEnd, onOpenDetail }) {
   const didDrag = useRef(false)
   const isOverdue = !isDone && task.deadline &&
     new Date(task.deadline + 'T23:59:59') < new Date()
@@ -74,17 +74,6 @@ export default function Card({ task, nextColumn, isDone, onDelete, onMoveCard, o
         )}
       </div>
 
-      {nextColumn && (
-        <div className={styles.footer}>
-          <button
-            className={styles.btnMove}
-            onClick={(e) => { e.stopPropagation(); onMoveCard(task.id, nextColumn) }}
-            title="次のカラムへ"
-          >
-            →
-          </button>
-        </div>
-      )}
     </div>
   )
 }

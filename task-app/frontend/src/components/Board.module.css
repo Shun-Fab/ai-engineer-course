@@ -7,9 +7,82 @@
   min-height: calc(100vh - 54px);
 }
 
+.addColumn {
+  min-width: 250px;
+  width: 250px;
+}
+
+.addColumnTrigger {
+  background: rgba(255, 255, 255, 0.24);
+  border: none;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.addColumnTrigger:hover {
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.addColumnForm {
+  background: #ebecf0;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addColumnInput {
+  border: 2px solid #0079bf;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.addColumnActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.addColumnBtn {
+  background: #0079bf;
+  border: none;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addColumnBtn:hover {
+  background: #005f99;
+}
+
+.addColumnCancel {
+  background: none;
+  border: none;
+  color: #6b778c;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
 @media (max-width: 767px) {
   .board {
     flex-direction: column;
     padding: 12px;
+  }
+  .addColumn {
+    width: 100%;
+    min-width: unset;
   }
 }

@@ -20,3 +20,13 @@ export const updateTask = (id, data) => api.put(`/tasks/${id}`, data).then(r => 
 export const deleteTask = (id) => api.delete(`/tasks/${id}`)
 
 export const batchUpdateTasks = (items) => api.patch('/tasks/batch', items)
+
+export const getColumns = () => api.get('/columns').then(r => r.data)
+
+export const createColumn = (label) => api.post('/columns', { label }).then(r => r.data)
+
+export const updateColumn = (id, label) => api.put(`/columns/${id}`, { label }).then(r => r.data)
+
+export const deleteColumn = (id) => api.delete(`/columns/${id}`)
+
+export const reorderColumns = (orderedIds) => api.patch('/columns/reorder', orderedIds)

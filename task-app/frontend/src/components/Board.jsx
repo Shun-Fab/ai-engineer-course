@@ -3,13 +3,15 @@ import Column from './Column'
 import AddCardModal from './AddCardModal'
 import DetailModal from './DetailModal'
 import { getTasks, batchUpdateTasks } from '../api/tasks'
-import { COLUMNS } from '../constants'
 import styles from './Board.module.css'
 
-export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange }) {
+export default function Board({ tasks, columns, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange, onAddColumn, onDeleteColumn, onRenameColumn, onReorderColumns }) {
   const [modalColumn, setModalColumn] = useState(null)
   const [detailTask, setDetailTask] = useState(null)
+  const [addingColumn, setAddingColumn] = useState(false)
+  const [newColumnLabel, setNewColumnLabel] = useState('')
   const dragCardId = useRef(null)
+  const dragColIndex = useRef(null)
 
   const handleDragStart = (taskId) => {
     dragCardId.current = taskId
@@ -59,10 +61,41 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUp
       .catch(() => { getTasks().then(onTasksChange) })
   }
 
+  const handleColDragStart = (index) => {
+    dragColIndex.current = index
+  }
+
+  const handleColDragOver = (e, index) => {
+    e.preventDefault()
+    if (dragColIndex.current === null) return
+    if (columns[index].id === 'done') return
+    e.dataTransfer.dropEffect = 'move'
+  }
+
+  const handleColDrop = (index) => {
+    if (dragColIndex.current === null) return
+    const from = dragColIndex.current
+    dragColIndex.current = null
+    if (from === index) return
+    if (columns[index].id === 'done') return
+    onReorderColumns(from, index)
+  }
+
+  const handleColDragEnd = () => {
+    dragColIndex.current = null
+  }
+
+  const handleAddColumn = async () => {
+    if (!newColumnLabel.trim()) return
+    await onAddColumn(newColumnLabel.trim())
+    setNewColumnLabel('')
+    setAddingColumn(false)
+  }
+
   return (
     <>
       <main className={styles.board}>
-        {COLUMNS.map(col => (
+        {columns.map((col, colIdx) => (
           <Column
             key={col.id}
             column={col}
@@ -75,8 +108,37 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUp
             onDrop={(dropIndex) => handleDrop(col.id, dropIndex)}
             onSort={(mode) => handleSortColumn(col.id, mode)}
             onOpenDetail={setDetailTask}
+            onDeleteColumn={col.deletable ? () => onDeleteColumn(col.dbId, col.id) : null}
+            onRenameColumn={(label) => onRenameColumn(col.dbId, label)}
+            onColDragStart={() => handleColDragStart(colIdx)}
+            onColDragOver={(e) => handleColDragOver(e, colIdx)}
+            onColDrop={() => handleColDrop(colIdx)}
+            onColDragEnd={handleColDragEnd}
           />
         ))}
+        <div className={styles.addColumn}>
+          {addingColumn ? (
+            <div className={styles.addColumnForm}>
+              <input
+                className={styles.addColumnInput}
+                type="text"
+                placeholder="カラム名..."
+                value={newColumnLabel}
+                onChange={(e) => setNewColumnLabel(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleAddColumn()}
+                autoFocus
+              />
+              <div className={styles.addColumnActions}>
+                <button className={styles.addColumnBtn} onClick={handleAddColumn}>追加</button>
+                <button className={styles.addColumnCancel} onClick={() => { setAddingColumn(false); setNewColumnLabel('') }}>✕</button>
+              </div>
+            </div>
+          ) : (
+            <button className={styles.addColumnTrigger} onClick={() => setAddingColumn(true)}>
+              + カラムを追加
+            </button>
+          )}
+        </div>
       </main>
 
       {modalColumn && (
@@ -89,6 +151,7 @@ export default function Board({ tasks, onAddCard, onMoveCard, onDeleteCard, onUp
       {detailTask && (
         <DetailModal
           task={detailTask}
+          columns={columns}
           onUpdate={onUpdateCard}
           onClose={() => setDetailTask(null)}
         />

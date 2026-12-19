@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
-import { COLUMNS, PRIORITIES } from '../constants'
+import { PRIORITIES } from '../constants'
 import styles from './DetailModal.module.css'
 
-export default function DetailModal({ task, onUpdate, onClose }) {
+export default function DetailModal({ task, columns, onUpdate, onClose }) {
   const [title, setTitle] = useState(task.title)
   const [description, setDescription] = useState(task.description || '')
   const [priority, setPriority] = useState(task.priority || 'medium')
@@ -84,7 +84,7 @@ export default function DetailModal({ task, onUpdate, onClose }) {
 
         <label className={styles.label}>ステータス</label>
         <div className={styles.statusBtns}>
-          {COLUMNS.map(col => (
+          {columns.map(col => (
             <button
               key={col.id}
               type="button"
