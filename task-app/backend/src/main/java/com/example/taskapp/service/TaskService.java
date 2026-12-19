@@ -3,6 +3,7 @@ package com.example.taskapp.service;
 import com.example.taskapp.entity.Task;
 import com.example.taskapp.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.taskapp.dto.BatchUpdateItem;
 import com.example.taskapp.dto.TaskUpdateRequest;
@@ -82,6 +83,7 @@ public class TaskService {
         });
     }
 
+    @Transactional
     public void batchUpdate(Long userId, List<BatchUpdateItem> items) {
         for (BatchUpdateItem item : items) {
             taskRepository.findByIdAndUserId(item.getId(), userId).ifPresent(task -> {

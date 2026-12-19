@@ -2,7 +2,6 @@ package com.example.taskapp.controller;
 
 import com.example.taskapp.dto.TransactionRequest;
 import com.example.taskapp.entity.Transaction;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,20 +16,12 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/transactions")
-public class TransactionController {
+public class TransactionController extends BaseController {
 
     private final TransactionService transactionService;
-    private final UserRepository userRepository;
 
-    public TransactionController(TransactionService transactionService, UserRepository userRepository) {
+    public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        return userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping

@@ -62,11 +62,11 @@ export default function Calendar({ tasks = [] }) {
   const [formError, setFormError] = useState('')
 
   const load = useCallback(() => {
-    getSchedules(year, month).then(setSchedules).catch(() => {})
+    getSchedules(year, month).then(setSchedules).catch(e => console.error('Failed to fetch schedules:', e))
     const start = `${year}-${String(month).padStart(2, '0')}-01`
     const lastDay = new Date(year, month, 0).getDate()
     const end = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
-    getPomodoroByRange(start, end).then(setPomodoroRecords).catch(() => {})
+    getPomodoroByRange(start, end).then(setPomodoroRecords).catch(e => console.error('Failed to fetch pomodoro records:', e))
   }, [year, month])
 
   useEffect(() => { load() }, [load])

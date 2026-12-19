@@ -24,7 +24,7 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
 
   useEffect(() => {
     if (task.id) {
-      getPomodoroByTask(task.id).then(setPomodoroRecords).catch(() => {})
+      getPomodoroByTask(task.id).then(setPomodoroRecords).catch(e => console.error('Failed to fetch pomodoro records:', e))
     }
   }, [task.id])
 

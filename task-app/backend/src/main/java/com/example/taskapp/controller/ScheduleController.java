@@ -2,7 +2,6 @@ package com.example.taskapp.controller;
 
 import com.example.taskapp.dto.ScheduleRequest;
 import com.example.taskapp.entity.Schedule;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.ScheduleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,20 +13,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/schedules")
-public class ScheduleController {
+public class ScheduleController extends BaseController {
 
     private final ScheduleService scheduleService;
-    private final UserRepository userRepository;
 
-    public ScheduleController(ScheduleService scheduleService, UserRepository userRepository) {
+    public ScheduleController(ScheduleService scheduleService) {
         this.scheduleService = scheduleService;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        return userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping

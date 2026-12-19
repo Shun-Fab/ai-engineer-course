@@ -1,7 +1,6 @@
 package com.example.taskapp.controller;
 
 import com.example.taskapp.entity.PomodoroRecord;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.PomodoroRecordService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -15,21 +14,12 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/pomodoro")
-public class PomodoroRecordController {
+public class PomodoroRecordController extends BaseController {
 
     private final PomodoroRecordService pomodoroService;
-    private final UserRepository userRepository;
 
-    public PomodoroRecordController(PomodoroRecordService pomodoroService, UserRepository userRepository) {
+    public PomodoroRecordController(PomodoroRecordService pomodoroService) {
         this.pomodoroService = pomodoroService;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        String email = (String) auth.getPrincipal();
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping

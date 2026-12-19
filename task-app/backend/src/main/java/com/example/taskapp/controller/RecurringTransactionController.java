@@ -2,7 +2,6 @@ package com.example.taskapp.controller;
 
 import com.example.taskapp.dto.RecurringTransactionRequest;
 import com.example.taskapp.entity.RecurringTransaction;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.RecurringTransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,20 +13,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/recurring-transactions")
-public class RecurringTransactionController {
+public class RecurringTransactionController extends BaseController {
 
     private final RecurringTransactionService service;
-    private final UserRepository userRepository;
 
-    public RecurringTransactionController(RecurringTransactionService service, UserRepository userRepository) {
+    public RecurringTransactionController(RecurringTransactionService service) {
         this.service = service;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        return userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping

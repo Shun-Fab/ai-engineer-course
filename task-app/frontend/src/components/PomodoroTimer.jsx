@@ -43,7 +43,7 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
         recordDate: now.toISOString().split('T')[0]
       })
       onRecordSaved?.()
-    } catch { /* ignore */ }
+    } catch (e) { console.error('Failed to save pomodoro record:', e) }
   }, [selectedTask, onRecordSaved])
 
   const handleCountdownEnd = useCallback(async () => {
@@ -122,6 +122,23 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
     setCleared(false)
     setStopped(false)
     setShowComplete(false)
+  }
+
+  const restart = () => {
+    clearInterval(intervalRef.current)
+    if (Notification.permission === 'default') {
+      Notification.requestPermission()
+    }
+    startTimeRef.current = new Date()
+    setCleared(false)
+    setStopped(false)
+    setShowComplete(false)
+    if (timerMode === 'countdown') {
+      setSeconds(inputMin * 60 + inputSec)
+    } else {
+      setSeconds(0)
+    }
+    setRunning(true)
   }
 
   const switchMode = (mode) => {
@@ -224,7 +241,7 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
       <div className={styles.controls}>
         {cleared ? (
           <>
-            <button className={styles.startBtn} onClick={() => { reset(); start() }}>▶ 続ける</button>
+            <button className={styles.startBtn} onClick={restart}>▶ 続ける</button>
             <button className={styles.resetBtn} onClick={() => { reset(); setMinimized(true) }}>✕ やめる</button>
           </>
         ) : stopped ? (

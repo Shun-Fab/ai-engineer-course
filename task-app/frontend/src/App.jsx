@@ -313,11 +313,11 @@ export default function App() {
       {view === 'budget' && <Budget />}
 
       <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} onRecordSaved={() => {
-        getPomodoroSummary().then(setPomodoroSummary).catch(() => {})
+        getPomodoroSummary().then(setPomodoroSummary).catch(e => console.error('Failed to fetch pomodoro summary:', e))
         const end = new Date()
         const start = new Date()
         start.setDate(start.getDate() - 6)
-        getPomodoroByRange(start.toISOString().split('T')[0], end.toISOString().split('T')[0]).then(setPomodoroRecords).catch(() => {})
+        getPomodoroByRange(start.toISOString().split('T')[0], end.toISOString().split('T')[0]).then(setPomodoroRecords).catch(e => console.error('Failed to fetch pomodoro records:', e))
       }} />
 
       <Celebration show={showCelebration} monthlyCount={monthlyCount} />

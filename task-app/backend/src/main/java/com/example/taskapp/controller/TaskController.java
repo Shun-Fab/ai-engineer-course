@@ -3,7 +3,6 @@ package com.example.taskapp.controller;
 import com.example.taskapp.dto.BatchUpdateItem;
 import com.example.taskapp.dto.TaskUpdateRequest;
 import com.example.taskapp.entity.Task;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,21 +14,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
-public class TaskController {
+public class TaskController extends BaseController {
 
     private final TaskService taskService;
-    private final UserRepository userRepository;
 
-    public TaskController(TaskService taskService, UserRepository userRepository) {
+    public TaskController(TaskService taskService) {
         this.taskService = taskService;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        String email = (String) auth.getPrincipal();
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping
