@@ -5,11 +5,11 @@ import jakarta.validation.constraints.NotBlank;
 
 public class LoginRequest {
 
-    @NotBlank
-    @Email
+    @NotBlank(message = "メールアドレスを入力してください")
+    @Email(message = "正しいメールアドレスを入力してください")
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "パスワードを入力してください")
     private String password;
 
     public String getEmail() { return email; }

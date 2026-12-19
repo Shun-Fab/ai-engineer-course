@@ -48,6 +48,35 @@
   font-weight: 700;
 }
 
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab:hover {
+  color: white;
+}
+
+.tabActive {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
 .date {
   color: rgba(255, 255, 255, 0.85);
   font-size: 14px;

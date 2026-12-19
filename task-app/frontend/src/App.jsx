@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Board from './components/Board'
+import Calendar from './components/Calendar'
 import Celebration from './components/Celebration'
 import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
@@ -11,6 +12,7 @@ import styles from './App.module.css'
 export default function App() {
   const [user, setUser] = useState(getToken() ? getUsername() : null)
   const [authPage, setAuthPage] = useState('login')
+  const [view, setView] = useState('board')
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -146,6 +148,12 @@ export default function App() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <h1 className={styles.title}>タスク管理アプリ</h1>
+          <nav className={styles.tabs}>
+            <button className={`${styles.tab} ${view === 'board' ? styles.tabActive : ''}`}
+              onClick={() => setView('board')}>ボード</button>
+            <button className={`${styles.tab} ${view === 'calendar' ? styles.tabActive : ''}`}
+              onClick={() => setView('calendar')}>カレンダー</button>
+          </nav>
           <div className={styles.headerRight}>
             <span className={styles.username}>{user} さん</span>
             <button className={styles.logoutBtn} onClick={handleLogout}>ログアウト</button>
@@ -154,19 +162,24 @@ export default function App() {
         </div>
       </header>
 
-      {loading && <p className={styles.loading}>読み込み中...</p>}
-      {error && <p className={styles.error}>{error}</p>}
-      {!loading && !error && (
-        <Board
-          tasks={tasks}
-          onAddCard={handleAddCard}
-          onMoveCard={handleMoveCard}
-          onDeleteCard={handleDeleteCard}
-          onUpdateCard={handleUpdateCard}
-          onReorderCard={handleReorderCard}
-          onTasksChange={setTasks}
-        />
+      {view === 'board' && (
+        <>
+          {loading && <p className={styles.loading}>読み込み中...</p>}
+          {error && <p className={styles.error}>{error}</p>}
+          {!loading && !error && (
+            <Board
+              tasks={tasks}
+              onAddCard={handleAddCard}
+              onMoveCard={handleMoveCard}
+              onDeleteCard={handleDeleteCard}
+              onUpdateCard={handleUpdateCard}
+              onReorderCard={handleReorderCard}
+              onTasksChange={setTasks}
+            />
+          )}
+        </>
       )}
+      {view === 'calendar' && <Calendar tasks={tasks} />}
 
       <Celebration show={showCelebration} />
     </div>
