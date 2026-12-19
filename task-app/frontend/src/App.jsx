@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
 import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks, getColumns, createColumn, deleteColumn, updateColumn, reorderColumns, archiveTask, restoreTask, getArchivedTasks } from './api/tasks'
 import { getToken, getUsername, removeToken, removeUsername } from './api/auth'
+import { getPomodoroSummary } from './api/pomodoro'
 import ConfirmDialog from './components/ConfirmDialog'
 import { formatToday } from './utils/rokuyo'
 import styles from './App.module.css'
@@ -25,6 +26,7 @@ export default function App() {
   const [archivedTasks, setArchivedTasks] = useState([])
   const [showArchive, setShowArchive] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
+  const [pomodoroSummary, setPomodoroSummary] = useState({})
 
   const monthlyCount = useMemo(() => {
     const now = new Date()
@@ -40,11 +42,12 @@ export default function App() {
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
-    Promise.all([getTasks(), getColumns(), getArchivedTasks()])
-      .then(([taskData, colData, archivedData]) => {
+    Promise.all([getTasks(), getColumns(), getArchivedTasks(), getPomodoroSummary()])
+      .then(([taskData, colData, archivedData, summaryData]) => {
         setTasks(taskData)
         setColumns(colData.map(c => ({ id: c.columnId, label: c.label, dbId: c.id, deletable: c.deletable })))
         setArchivedTasks(archivedData)
+        setPomodoroSummary(summaryData)
         setLoading(false)
       })
       .catch(() => { setError('サーバーに接続できませんでした'); setLoading(false) })
@@ -288,6 +291,7 @@ export default function App() {
               onArchiveAll={handleArchiveAll}
               onShowArchive={() => setShowArchive(true)}
               archivedCount={archivedTasks.length}
+              pomodoroSummary={pomodoroSummary}
             />
           )}
         </>
@@ -295,7 +299,7 @@ export default function App() {
       {view === 'calendar' && <Calendar tasks={tasks} />}
       {view === 'budget' && <Budget />}
 
-      <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} />
+      <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} onRecordSaved={() => getPomodoroSummary().then(setPomodoroSummary).catch(() => {})} />
 
       <Celebration show={showCelebration} monthlyCount={monthlyCount} />
       {showArchive && (

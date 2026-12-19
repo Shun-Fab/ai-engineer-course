@@ -11,4 +11,8 @@ public interface PomodoroRecordRepository extends JpaRepository<PomodoroRecord, 
     List<PomodoroRecord> findByUserIdAndRecordDate(Long userId, LocalDate recordDate);
 
     List<PomodoroRecord> findByUserIdAndRecordDateBetween(Long userId, LocalDate start, LocalDate end);
+
+    List<PomodoroRecord> findByUserIdAndTaskId(Long userId, Long taskId);
+
+    List<PomodoroRecord> findByUserIdAndTaskIdNotNull(Long userId);
 }

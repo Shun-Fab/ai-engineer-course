@@ -10,7 +10,7 @@ const SORT_OPTIONS = [
 
 const CARD_LIMIT = 6
 
-export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail, onDeleteColumn, onRenameColumn, onColDragStart, onColDragOver, onColDrop, onColDragEnd, onArchiveAll, onShowArchive, archivedCount }) {
+export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail, onDeleteColumn, onRenameColumn, onColDragStart, onColDragOver, onColDrop, onColDragEnd, onArchiveAll, onShowArchive, archivedCount, pomodoroSummary }) {
   const [isDragOver, setIsDragOver] = useState(false)
   const [dropIndex, setDropIndex] = useState(null)
   const [expanded, setExpanded] = useState(false)
@@ -150,6 +150,7 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
                 task={task}
                 isDone={isDone}
                 isOld={isOld}
+                pomodoroTotal={pomodoroSummary?.[task.id] || 0}
                 onDelete={onDeleteCard}
                 onMoveCard={onMoveCard}
                 onDragStart={() => onDragStart(task.id)}

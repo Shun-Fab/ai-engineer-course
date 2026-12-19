@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/pomodoro")
@@ -43,6 +45,20 @@ public class PomodoroRecordController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end) {
         return pomodoroService.findByUserAndDateRange(getUserId(auth), start, end);
+    }
+
+    @GetMapping("/task/{taskId}")
+    public List<PomodoroRecord> getByTask(Authentication auth, @PathVariable Long taskId) {
+        return pomodoroService.findByUserAndTask(getUserId(auth), taskId);
+    }
+
+    @GetMapping("/summary")
+    public Map<Long, Integer> getSummary(Authentication auth) {
+        return pomodoroService.findAllByUserWithTask(getUserId(auth)).stream()
+                .collect(Collectors.groupingBy(
+                        PomodoroRecord::getTaskId,
+                        Collectors.summingInt(PomodoroRecord::getDuration)
+                ));
     }
 
     @PostMapping

@@ -3,7 +3,7 @@ import { formatDate } from '../utils/rokuyo'
 import { PRIORITY_LABEL } from '../constants'
 import styles from './Card.module.css'
 
-export default function Card({ task, isDone, isOld, onDelete, onDragStart, onDragEnd, onOpenDetail }) {
+export default function Card({ task, isDone, isOld, pomodoroTotal, onDelete, onDragStart, onDragEnd, onOpenDetail }) {
   const didDrag = useRef(false)
   const isOverdue = !isDone && task.deadline &&
     new Date(task.deadline + 'T23:59:59') < new Date()
@@ -57,6 +57,10 @@ export default function Card({ task, isDone, isOld, onDelete, onDragStart, onDra
 
       {task.description && (
         <div className={styles.cardDesc}>{task.description}</div>
+      )}
+
+      {pomodoroTotal > 0 && (
+        <div className={styles.pomodoroInfo}>🍅 {pomodoroTotal}分集中</div>
       )}
 
       <div className={styles.dates}>

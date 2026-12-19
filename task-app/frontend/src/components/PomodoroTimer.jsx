@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { savePomodoroRecord } from '../api/pomodoro'
 import styles from './PomodoroTimer.module.css'
 
-export default function PomodoroTimer({ tasks, onMoveToComplete }) {
+export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }) {
   const [minimized, setMinimized] = useState(true)
   const [timerMode, setTimerMode] = useState('countdown')
   const [inputMin, setInputMin] = useState(25)
@@ -42,8 +42,9 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
         duration,
         recordDate: now.toISOString().split('T')[0]
       })
+      onRecordSaved?.()
     } catch { /* ignore */ }
-  }, [selectedTask])
+  }, [selectedTask, onRecordSaved])
 
   const handleCountdownEnd = useCallback(async () => {
     setRunning(false)
@@ -226,8 +227,9 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
           <button className={styles.startBtn} onClick={reset}>↻ もう一度</button>
         ) : stopped ? (
           <>
-            <button className={styles.recordBtn} onClick={recordStopwatch}>💾 記録する</button>
+            <button className={styles.resetBtn} onClick={reset}>↻ リセット</button>
             <button className={styles.startBtn} onClick={() => { setStopped(false); setRunning(true) }}>▶ 再開</button>
+            <button className={styles.recordBtn} onClick={recordStopwatch}>💾 記録</button>
           </>
         ) : !running ? (
           <button className={styles.startBtn} onClick={start}>▶ 開始</button>

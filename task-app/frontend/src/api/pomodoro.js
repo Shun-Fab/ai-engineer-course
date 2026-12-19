@@ -16,3 +16,7 @@ export const savePomodoroRecord = (data) => api.post('/pomodoro', data).then(r =
 export const getPomodoroByDate = (date) => api.get('/pomodoro', { params: { date } }).then(r => r.data)
 
 export const getPomodoroByRange = (start, end) => api.get('/pomodoro/range', { params: { start, end } }).then(r => r.data)
+
+export const getPomodoroByTask = (taskId) => api.get(`/pomodoro/task/${taskId}`).then(r => r.data)
+
+export const getPomodoroSummary = () => api.get('/pomodoro/summary').then(r => r.data)

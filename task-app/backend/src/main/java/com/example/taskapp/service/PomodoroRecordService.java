@@ -27,4 +27,12 @@ public class PomodoroRecordService {
     public List<PomodoroRecord> findByUserAndDateRange(Long userId, LocalDate start, LocalDate end) {
         return repository.findByUserIdAndRecordDateBetween(userId, start, end);
     }
+
+    public List<PomodoroRecord> findByUserAndTask(Long userId, Long taskId) {
+        return repository.findByUserIdAndTaskId(userId, taskId);
+    }
+
+    public List<PomodoroRecord> findAllByUserWithTask(Long userId) {
+        return repository.findByUserIdAndTaskIdNotNull(userId);
+    }
 }

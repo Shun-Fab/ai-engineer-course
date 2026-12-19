@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
 import { PRIORITIES } from '../constants'
+import { getPomodoroByTask } from '../api/pomodoro'
 import styles from './DetailModal.module.css'
 
 export default function DetailModal({ task, columns, onUpdate, onClose }) {
@@ -10,6 +11,7 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
   const [columnName, setColumnName] = useState(task.columnName)
   const [deadline, setDeadline] = useState(task.deadline || '')
   const [saving, setSaving] = useState(false)
+  const [pomodoroRecords, setPomodoroRecords] = useState([])
   const titleRef = useRef(null)
 
   useEffect(() => {
@@ -19,6 +21,12 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [onClose])
+
+  useEffect(() => {
+    if (task.id) {
+      getPomodoroByTask(task.id).then(setPomodoroRecords).catch(() => {})
+    }
+  }, [task.id])
 
   const hasChanges =
     title.trim() !== task.title ||
@@ -118,6 +126,23 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
             <span className={styles.dateInfo}>✅ 完了：{formatDate(task.completedAt)}</span>
           )}
         </div>
+
+        {pomodoroRecords.length > 0 && (
+          <div className={styles.pomodoroSection}>
+            <label className={styles.label}>🍅 集中記録</label>
+            <div className={styles.pomodoroSummary}>
+              合計 {pomodoroRecords.reduce((sum, r) => sum + r.duration, 0)}分（{pomodoroRecords.length}回）
+            </div>
+            <div className={styles.pomodoroList}>
+              {pomodoroRecords.map((r, i) => (
+                <div key={i} className={styles.pomodoroItem}>
+                  <span>{r.recordDate}</span>
+                  <span>{r.duration}分</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className={styles.actions}>
           <button className={styles.btnCancel} onClick={onClose}>キャンセル</button>
