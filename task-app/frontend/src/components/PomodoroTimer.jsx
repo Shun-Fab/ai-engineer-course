@@ -2,19 +2,19 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { savePomodoroRecord } from '../api/pomodoro'
 import styles from './PomodoroTimer.module.css'
 
-const PRESETS = [15, 20, 25, 30, 45, 60]
-
 export default function PomodoroTimer({ tasks, onMoveToComplete }) {
   const [minimized, setMinimized] = useState(true)
   const [timerMode, setTimerMode] = useState('countdown')
-  const [workMinutes, setWorkMinutes] = useState(25)
+  const [inputMin, setInputMin] = useState(25)
+  const [inputSec, setInputSec] = useState(0)
   const [seconds, setSeconds] = useState(25 * 60)
   const [running, setRunning] = useState(false)
-  const [cycle, setCycle] = useState(0)
+  const [cleared, setCleared] = useState(false)
+  const [stopped, setStopped] = useState(false)
+  const [clearCount, setClearCount] = useState(0)
   const [selectedTask, setSelectedTask] = useState(null)
   const [showTaskPicker, setShowTaskPicker] = useState(false)
   const [showComplete, setShowComplete] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
   const intervalRef = useRef(null)
   const startTimeRef = useRef(null)
 
@@ -48,13 +48,15 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
   const handleCountdownEnd = useCallback(async () => {
     setRunning(false)
     clearInterval(intervalRef.current)
-    await saveRecord(workMinutes)
-    notify('ポモドーロ完了！', `${workMinutes}分の集中タイム終了！`)
-    setCycle(c => c + 1)
+    const totalMin = inputMin + (inputSec > 0 ? 1 : 0)
+    await saveRecord(totalMin)
+    notify('クリア！', `${inputMin}分${inputSec > 0 ? inputSec + '秒' : ''}の集中タイム完了！`)
+    setClearCount(c => c + 1)
+    setCleared(true)
     if (selectedTask) {
       setShowComplete(true)
     }
-  }, [workMinutes, saveRecord, notify, selectedTask])
+  }, [inputMin, inputSec, saveRecord, notify, selectedTask])
 
   useEffect(() => {
     if (!running) return
@@ -79,6 +81,11 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
       Notification.requestPermission()
     }
     startTimeRef.current = new Date()
+    setCleared(false)
+    setStopped(false)
+    if (timerMode === 'countdown') {
+      setSeconds(inputMin * 60 + inputSec)
+    }
     setRunning(true)
   }
 
@@ -87,40 +94,42 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
     clearInterval(intervalRef.current)
   }
 
-  const stopStopwatch = async () => {
+  const stopStopwatch = () => {
     setRunning(false)
     clearInterval(intervalRef.current)
+    setStopped(true)
+  }
+
+  const recordStopwatch = async () => {
     const elapsed = Math.floor(seconds / 60)
     if (elapsed > 0) {
       await saveRecord(elapsed)
-      notify('集中タイム終了！', `${elapsed}分の集中お疲れ様でした！`)
-      setCycle(c => c + 1)
+      notify('記録しました！', `${formatTime(seconds)}の集中お疲れ様！`)
+      setClearCount(c => c + 1)
+      setCleared(true)
       if (selectedTask) {
         setShowComplete(true)
       }
     }
+    setStopped(false)
+    setSeconds(0)
   }
 
   const reset = () => {
     setRunning(false)
     clearInterval(intervalRef.current)
-    setSeconds(timerMode === 'countdown' ? workMinutes * 60 : 0)
+    setSeconds(timerMode === 'countdown' ? inputMin * 60 + inputSec : 0)
+    setCleared(false)
+    setStopped(false)
     setShowComplete(false)
   }
 
   const switchMode = (mode) => {
     if (running) return
     setTimerMode(mode)
-    setSeconds(mode === 'countdown' ? workMinutes * 60 : 0)
-  }
-
-  const changePreset = (min) => {
-    if (running) return
-    setWorkMinutes(min)
-    if (timerMode === 'countdown') {
-      setSeconds(min * 60)
-    }
-    setShowSettings(false)
+    setCleared(false)
+    setStopped(false)
+    setSeconds(mode === 'countdown' ? inputMin * 60 + inputSec : 0)
   }
 
   const handleSelectTask = (task) => {
@@ -148,7 +157,7 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
     <div className={styles.timer}>
       <div className={styles.header}>
         <span className={styles.modeLabel}>
-          {timerMode === 'countdown' ? '🍅 カウントダウン' : '⏱ ストップウォッチ'}
+          {timerMode === 'countdown' ? '⏳ カウントダウン' : '⏱ ストップウォッチ'}
         </span>
         <button className={styles.minimizeBtn} onClick={() => setMinimized(true)}>−</button>
       </div>
@@ -158,50 +167,81 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
           className={`${styles.modeTab} ${timerMode === 'countdown' ? styles.modeTabActive : ''}`}
           onClick={() => switchMode('countdown')}
           disabled={running}
-        >
-          ⏳ カウント
-        </button>
+        >⏳ カウント</button>
         <button
           className={`${styles.modeTab} ${timerMode === 'stopwatch' ? styles.modeTabActive : ''}`}
           onClick={() => switchMode('stopwatch')}
           disabled={running}
-        >
-          ⏱ ストップ
-        </button>
+        >⏱ ストップ</button>
       </div>
 
-      {timerMode === 'countdown' && !running && (
-        <div className={styles.presets}>
-          {PRESETS.map(min => (
-            <button
-              key={min}
-              className={`${styles.presetBtn} ${workMinutes === min ? styles.presetActive : ''}`}
-              onClick={() => changePreset(min)}
-            >
-              {min}分
-            </button>
-          ))}
+      {timerMode === 'countdown' && !running && !cleared && (
+        <div className={styles.timeInput}>
+          <div className={styles.inputGroup}>
+            <input
+              type="number"
+              className={styles.numInput}
+              value={inputMin}
+              onChange={(e) => {
+                const v = Math.max(0, Math.min(99, Number(e.target.value)))
+                setInputMin(v)
+                setSeconds(v * 60 + inputSec)
+              }}
+              min={0} max={99}
+            />
+            <span className={styles.inputUnit}>分</span>
+          </div>
+          <div className={styles.inputGroup}>
+            <input
+              type="number"
+              className={styles.numInput}
+              value={inputSec}
+              onChange={(e) => {
+                const v = Math.max(0, Math.min(59, Number(e.target.value)))
+                setInputSec(v)
+                setSeconds(inputMin * 60 + v)
+              }}
+              min={0} max={59}
+            />
+            <span className={styles.inputUnit}>秒</span>
+          </div>
         </div>
       )}
 
-      <div className={styles.display}>{formatTime(seconds)}</div>
+      {cleared ? (
+        <div className={styles.clearDisplay}>
+          <div className={styles.clearEmoji}>🎉</div>
+          <div className={styles.clearText}>クリア！</div>
+        </div>
+      ) : (
+        <div className={styles.display}>{formatTime(seconds)}</div>
+      )}
 
       {selectedTask && (
         <div className={styles.taskLabel}>📌 {selectedTask.title}</div>
       )}
 
       <div className={styles.controls}>
-        {!running ? (
+        {cleared ? (
+          <button className={styles.startBtn} onClick={reset}>↻ もう一度</button>
+        ) : stopped ? (
+          <>
+            <button className={styles.recordBtn} onClick={recordStopwatch}>💾 記録する</button>
+            <button className={styles.startBtn} onClick={() => { setStopped(false); setRunning(true) }}>▶ 再開</button>
+          </>
+        ) : !running ? (
           <button className={styles.startBtn} onClick={start}>▶ 開始</button>
         ) : timerMode === 'stopwatch' ? (
           <button className={styles.stopBtn} onClick={stopStopwatch}>⏹ 停止</button>
         ) : (
           <button className={styles.pauseBtn} onClick={pause}>⏸ 一時停止</button>
         )}
-        <button className={styles.resetBtn} onClick={reset}>↻ リセット</button>
+        {!cleared && !stopped && (
+          <button className={styles.resetBtn} onClick={reset}>↻ リセット</button>
+        )}
       </div>
 
-      {!running && (
+      {!running && !cleared && !stopped && (
         <div className={styles.taskPicker}>
           <button className={styles.pickBtn} onClick={() => setShowTaskPicker(!showTaskPicker)}>
             {selectedTask ? '🔄 タスク変更' : '📋 タスクを選択'}
@@ -231,8 +271,8 @@ export default function PomodoroTimer({ tasks, onMoveToComplete }) {
         </div>
       )}
 
-      <div className={styles.cycleCount}>
-        🍅 × {cycle} セッション
+      <div className={styles.clearCount}>
+        🔥 {clearCount} クリア
       </div>
     </div>
   )
