@@ -60,7 +60,7 @@ export default function Card({ task, isDone, isOld, pomodoroTotal, onDelete, onD
       )}
 
       {pomodoroTotal > 0 && (
-        <div className={styles.pomodoroInfo}>🍅 {pomodoroTotal}分集中</div>
+        <div className={styles.pomodoroInfo}>🍅 {Math.floor(pomodoroTotal / 60) > 0 ? `${Math.floor(pomodoroTotal / 60)}分` : ''}{pomodoroTotal % 60 > 0 ? `${pomodoroTotal % 60}秒` : ''}集中</div>
       )}
 
       <div className={styles.dates}>

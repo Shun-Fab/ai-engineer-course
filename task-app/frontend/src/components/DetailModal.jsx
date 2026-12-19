@@ -127,22 +127,32 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
           )}
         </div>
 
-        {pomodoroRecords.length > 0 && (
-          <div className={styles.pomodoroSection}>
-            <label className={styles.label}>🍅 集中記録</label>
-            <div className={styles.pomodoroSummary}>
-              合計 {pomodoroRecords.reduce((sum, r) => sum + r.duration, 0)}分（{pomodoroRecords.length}回）
+        {pomodoroRecords.length > 0 && (() => {
+          const totalSec = pomodoroRecords.reduce((sum, r) => sum + r.duration, 0)
+          const totalMin = Math.floor(totalSec / 60)
+          const totalRemSec = totalSec % 60
+          const formatDuration = (sec) => {
+            const m = Math.floor(sec / 60)
+            const s = sec % 60
+            return m > 0 ? (s > 0 ? `${m}分${s}秒` : `${m}分`) : `${s}秒`
+          }
+          return (
+            <div className={styles.pomodoroSection}>
+              <label className={styles.label}>🍅 集中記録</label>
+              <div className={styles.pomodoroSummary}>
+                合計 {totalMin > 0 ? `${totalMin}分` : ''}{totalRemSec > 0 ? `${totalRemSec}秒` : ''}（{pomodoroRecords.length}回）
+              </div>
+              <div className={styles.pomodoroList}>
+                {pomodoroRecords.map((r, i) => (
+                  <div key={i} className={styles.pomodoroItem}>
+                    <span>{r.recordDate}</span>
+                    <span>{formatDuration(r.duration)}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className={styles.pomodoroList}>
-              {pomodoroRecords.map((r, i) => (
-                <div key={i} className={styles.pomodoroItem}>
-                  <span>{r.recordDate}</span>
-                  <span>{r.duration}分</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          )
+        })()}
 
         <div className={styles.actions}>
           <button className={styles.btnCancel} onClick={onClose}>キャンセル</button>

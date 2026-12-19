@@ -49,8 +49,8 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
   const handleCountdownEnd = useCallback(async () => {
     setRunning(false)
     clearInterval(intervalRef.current)
-    const totalMin = inputMin + (inputSec > 0 ? 1 : 0)
-    await saveRecord(totalMin)
+    const totalSec = inputMin * 60 + inputSec
+    await saveRecord(totalSec)
     notify('クリア！', `${inputMin}分${inputSec > 0 ? inputSec + '秒' : ''}の集中タイム完了！`)
     setClearCount(c => c + 1)
     setCleared(true)
@@ -102,9 +102,8 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
   }
 
   const recordStopwatch = async () => {
-    const elapsed = Math.floor(seconds / 60)
-    if (elapsed > 0) {
-      await saveRecord(elapsed)
+    if (seconds > 0) {
+      await saveRecord(seconds)
       notify('記録しました！', `${formatTime(seconds)}の集中お疲れ様！`)
       setClearCount(c => c + 1)
       setCleared(true)
@@ -224,7 +223,10 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
 
       <div className={styles.controls}>
         {cleared ? (
-          <button className={styles.startBtn} onClick={reset}>↻ もう一度</button>
+          <>
+            <button className={styles.startBtn} onClick={() => { reset(); start() }}>▶ 続ける</button>
+            <button className={styles.resetBtn} onClick={() => { reset(); setMinimized(true) }}>✕ やめる</button>
+          </>
         ) : stopped ? (
           <>
             <button className={styles.resetBtn} onClick={reset}>↻ リセット</button>
@@ -243,7 +245,7 @@ export default function PomodoroTimer({ tasks, onMoveToComplete, onRecordSaved }
         )}
       </div>
 
-      {!running && !cleared && !stopped && (
+      {!running && (
         <div className={styles.taskPicker}>
           <button className={styles.pickBtn} onClick={() => setShowTaskPicker(!showTaskPicker)}>
             {selectedTask ? '🔄 タスク変更' : '📋 タスクを選択'}
