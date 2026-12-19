@@ -1,6 +1,5 @@
 import { useState, useMemo, useRef } from 'react'
 import Card from './Card'
-import { COLUMN_IDS } from '../constants'
 import styles from './Column.module.css'
 
 const SORT_OPTIONS = [
@@ -9,9 +8,14 @@ const SORT_OPTIONS = [
   { key: 'old', label: '🕐 古い順' },
 ]
 
-export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail }) {
+const CARD_LIMIT = 6
+
+export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMoveCard, onDragStart, onDragEnd, onDrop, onSort, onOpenDetail, onDeleteColumn, onRenameColumn, onColDragStart, onColDragOver, onColDrop, onColDragEnd }) {
   const [isDragOver, setIsDragOver] = useState(false)
   const [dropIndex, setDropIndex] = useState(null)
+  const [expanded, setExpanded] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editLabel, setEditLabel] = useState(column.label)
   const cardsRef = useRef(null)
 
   const displayTasks = useMemo(
@@ -61,10 +65,14 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
   }
 
   const isDone = column.id === 'done'
+  const visibleTasks = expanded ? displayTasks : displayTasks.slice(0, CARD_LIMIT)
+  const hasMore = displayTasks.length > CARD_LIMIT && !expanded
 
-  const getNextColumn = () => {
-    const idx = COLUMN_IDS.indexOf(column.id)
-    return idx < COLUMN_IDS.length - 1 ? COLUMN_IDS[idx + 1] : null
+  const handleRename = () => {
+    if (editLabel.trim() && editLabel.trim() !== column.label) {
+      onRenameColumn(editLabel.trim())
+    }
+    setEditing(false)
   }
 
   return (
@@ -74,9 +82,37 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className={styles.header}>
-        <h2 className={styles.heading}>{column.label}</h2>
-        <span className={styles.count}>{tasks.length}</span>
+      <div
+        className={styles.header}
+        draggable={!isDone}
+        onDragStart={(e) => { if (isDone) { e.preventDefault(); return } e.dataTransfer.effectAllowed = 'move'; e.stopPropagation(); onColDragStart() }}
+        onDragOver={onColDragOver}
+        onDrop={(e) => { e.preventDefault(); e.stopPropagation(); onColDrop() }}
+        onDragEnd={onColDragEnd}
+      >
+        {!isDone && <span className={styles.dragHandle}>⠿</span>}
+        {editing ? (
+          <input
+            className={styles.headingInput}
+            value={editLabel}
+            onChange={(e) => setEditLabel(e.target.value)}
+            onBlur={handleRename}
+            onKeyDown={(e) => e.key === 'Enter' && handleRename()}
+            autoFocus
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+          />
+        ) : (
+          <h2 className={styles.heading} onDoubleClick={() => { setEditLabel(column.label); setEditing(true) }}>
+            {column.label}
+          </h2>
+        )}
+        <div className={styles.headerActions}>
+          <span className={styles.count}>{tasks.length}</span>
+          {onDeleteColumn && (
+            <button className={styles.deleteColBtn} onClick={onDeleteColumn} title="カラムを削除">✕</button>
+          )}
+        </div>
       </div>
 
       <div className={styles.sortBtns}>
@@ -90,10 +126,10 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
       <div className={styles.cards} ref={cardsRef}>
         {displayTasks.length === 0 && (
           <div className={styles.empty}>
-            {isDone ? 'まだ完了したタスクはありません' : 'カードを追加してみましょう'}
+            タスクをここに追加・移動しましょう
           </div>
         )}
-        {displayTasks.map((task, i) => (
+        {visibleTasks.map((task, i) => (
           <div
             key={task.id}
             data-card-index={i}
@@ -101,7 +137,6 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
           >
             <Card
               task={task}
-              nextColumn={getNextColumn()}
               isDone={isDone}
               onDelete={onDeleteCard}
               onMoveCard={onMoveCard}
@@ -111,6 +146,16 @@ export default function Column({ column, tasks, onOpenModal, onDeleteCard, onMov
             />
           </div>
         ))}
+        {hasMore && (
+          <button className={styles.showMoreBtn} onClick={() => setExpanded(true)}>
+            他 {displayTasks.length - CARD_LIMIT} 件を表示
+          </button>
+        )}
+        {expanded && displayTasks.length > CARD_LIMIT && (
+          <button className={styles.showMoreBtn} onClick={() => setExpanded(false)}>
+            折りたたむ
+          </button>
+        )}
         {isDragOver && dropIndex === displayTasks.length && (
           <div className={styles.dropIndicatorEnd} />
         )}

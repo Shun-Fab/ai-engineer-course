@@ -1,6 +1,8 @@
 export const COLUMNS = [
-  { id: 'todo', label: '未着手' },
+  { id: 'backlog', label: '予定' },
+  { id: 'todo', label: '今週やる' },
   { id: 'in-progress', label: '進行中' },
+  { id: 'review', label: 'もうすぐ' },
   { id: 'done', label: '完了' },
 ]
 

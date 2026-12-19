@@ -1,8 +1,8 @@
 .column {
   background-color: #ebecf0;
   border-radius: 10px;
-  width: 280px;
-  min-width: 280px;
+  width: 250px;
+  min-width: 250px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -22,10 +22,42 @@
   padding: 0 4px 4px;
 }
 
+.dragHandle {
+  color: #97a0af;
+  cursor: grab;
+  font-size: 14px;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.header:hover .dragHandle {
+  opacity: 1;
+}
+
 .heading {
   font-size: 15px;
   font-weight: 700;
   color: #172b4d;
+  cursor: default;
+  flex: 1;
+}
+
+.headingInput {
+  font-size: 15px;
+  font-weight: 700;
+  color: #172b4d;
+  border: 2px solid #0079bf;
+  border-radius: 4px;
+  padding: 2px 6px;
+  outline: none;
+  width: 120px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .count {
@@ -37,6 +69,44 @@
   border-radius: 20px;
   min-width: 24px;
   text-align: center;
+}
+
+.deleteColBtn {
+  background: none;
+  border: none;
+  color: #97a0af;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.column:hover .deleteColBtn {
+  opacity: 1;
+}
+
+.deleteColBtn:hover {
+  color: #eb5a46;
+  background: #fce9e7;
+}
+
+.showMoreBtn {
+  background: rgba(9, 30, 66, 0.08);
+  border: none;
+  color: #5e6c84;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.showMoreBtn:hover {
+  background: rgba(9, 30, 66, 0.16);
 }
 
 .sortBtns {
