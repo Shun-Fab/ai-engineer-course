@@ -3,7 +3,7 @@ import { formatDate } from '../utils/rokuyo'
 import { PRIORITY_LABEL } from '../constants'
 import styles from './Card.module.css'
 
-export default function Card({ task, isDone, onDelete, onDragStart, onDragEnd, onOpenDetail }) {
+export default function Card({ task, isDone, isOld, pomodoroTotal, onDelete, onDragStart, onDragEnd, onOpenDetail }) {
   const didDrag = useRef(false)
   const isOverdue = !isDone && task.deadline &&
     new Date(task.deadline + 'T23:59:59') < new Date()
@@ -29,7 +29,7 @@ export default function Card({ task, isDone, onDelete, onDragStart, onDragEnd, o
 
   return (
     <div
-      className={`${styles.card} ${isDone ? styles.done : ''} ${isOverdue ? styles.overdue : ''}`}
+      className={`${styles.card} ${isDone ? styles.done : ''} ${isOverdue ? styles.overdue : ''} ${isOld ? styles.old : ''}`}
       draggable
       onDragStart={handleDragStart}
       onDragEnd={() => { didDrag.current = true; onDragEnd() }}
@@ -57,6 +57,10 @@ export default function Card({ task, isDone, onDelete, onDragStart, onDragEnd, o
 
       {task.description && (
         <div className={styles.cardDesc}>{task.description}</div>
+      )}
+
+      {pomodoroTotal > 0 && (
+        <div className={styles.pomodoroInfo}>🍅 {Math.floor(pomodoroTotal / 60) > 0 ? `${Math.floor(pomodoroTotal / 60)}分` : ''}{pomodoroTotal % 60 > 0 ? `${pomodoroTotal % 60}秒` : ''}集中</div>
       )}
 
       <div className={styles.dates}>

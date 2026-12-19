@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatDate } from '../utils/rokuyo'
 import { PRIORITIES } from '../constants'
+import { getPomodoroByTask } from '../api/pomodoro'
 import styles from './DetailModal.module.css'
 
 export default function DetailModal({ task, columns, onUpdate, onClose }) {
@@ -10,6 +11,7 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
   const [columnName, setColumnName] = useState(task.columnName)
   const [deadline, setDeadline] = useState(task.deadline || '')
   const [saving, setSaving] = useState(false)
+  const [pomodoroRecords, setPomodoroRecords] = useState([])
   const titleRef = useRef(null)
 
   useEffect(() => {
@@ -19,6 +21,12 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [onClose])
+
+  useEffect(() => {
+    if (task.id) {
+      getPomodoroByTask(task.id).then(setPomodoroRecords).catch(() => {})
+    }
+  }, [task.id])
 
   const hasChanges =
     title.trim() !== task.title ||
@@ -118,6 +126,33 @@ export default function DetailModal({ task, columns, onUpdate, onClose }) {
             <span className={styles.dateInfo}>✅ 完了：{formatDate(task.completedAt)}</span>
           )}
         </div>
+
+        {pomodoroRecords.length > 0 && (() => {
+          const totalSec = pomodoroRecords.reduce((sum, r) => sum + r.duration, 0)
+          const totalMin = Math.floor(totalSec / 60)
+          const totalRemSec = totalSec % 60
+          const formatDuration = (sec) => {
+            const m = Math.floor(sec / 60)
+            const s = sec % 60
+            return m > 0 ? (s > 0 ? `${m}分${s}秒` : `${m}分`) : `${s}秒`
+          }
+          return (
+            <div className={styles.pomodoroSection}>
+              <label className={styles.label}>🍅 集中記録</label>
+              <div className={styles.pomodoroSummary}>
+                合計 {totalMin > 0 ? `${totalMin}分` : ''}{totalRemSec > 0 ? `${totalRemSec}秒` : ''}（{pomodoroRecords.length}回）
+              </div>
+              <div className={styles.pomodoroList}>
+                {pomodoroRecords.map((r, i) => (
+                  <div key={i} className={styles.pomodoroItem}>
+                    <span>{r.recordDate}</span>
+                    <span>{formatDuration(r.duration)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        })()}
 
         <div className={styles.actions}>
           <button className={styles.btnCancel} onClick={onClose}>キャンセル</button>

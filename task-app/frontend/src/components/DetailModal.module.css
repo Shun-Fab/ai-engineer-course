@@ -180,3 +180,33 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.pomodoroSection {
+  border-top: 1px solid #f0f1f4;
+  padding-top: 8px;
+}
+
+.pomodoroSummary {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d35400;
+  margin-bottom: 6px;
+}
+
+.pomodoroList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.pomodoroItem {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #6b778c;
+  padding: 4px 8px;
+  background: #fdf6f0;
+  border-radius: 4px;
+}

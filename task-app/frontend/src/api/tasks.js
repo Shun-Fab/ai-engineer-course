@@ -30,3 +30,9 @@ export const updateColumn = (id, label) => api.put(`/columns/${id}`, { label }).
 export const deleteColumn = (id) => api.delete(`/columns/${id}`)
 
 export const reorderColumns = (orderedIds) => api.patch('/columns/reorder', orderedIds)
+
+export const archiveTask = (id) => api.patch(`/tasks/${id}/archive`).then(r => r.data)
+
+export const restoreTask = (id) => api.patch(`/tasks/${id}/restore`).then(r => r.data)
+
+export const getArchivedTasks = () => api.get('/tasks/archived').then(r => r.data)

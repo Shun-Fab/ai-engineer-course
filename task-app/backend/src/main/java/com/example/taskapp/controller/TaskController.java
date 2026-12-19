@@ -66,6 +66,25 @@ public class TaskController {
         taskService.batchUpdate(getUserId(auth), items);
     }
 
+    @GetMapping("/archived")
+    public List<Task> getArchived(Authentication auth) {
+        return taskService.findArchivedByUser(getUserId(auth));
+    }
+
+    @PatchMapping("/{id}/archive")
+    public ResponseEntity<Task> archive(@PathVariable Long id, Authentication auth) {
+        return taskService.archive(id, getUserId(auth))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/restore")
+    public ResponseEntity<Task> restore(@PathVariable Long id, Authentication auth) {
+        return taskService.restore(id, getUserId(auth))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id, Authentication auth) {
         Long userId = getUserId(auth);

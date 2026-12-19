@@ -40,6 +40,9 @@ public class Task {
 
     private LocalDate deadline;
 
+    @Column(nullable = false)
+    private Boolean archived = false;
+
     @Column(name = "user_id")
     private Long userId;
 
@@ -67,6 +70,8 @@ public class Task {
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
     public LocalDate getDeadline() { return deadline; }
     public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
+    public Boolean getArchived() { return archived; }
+    public void setArchived(Boolean archived) { this.archived = archived; }
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
 }

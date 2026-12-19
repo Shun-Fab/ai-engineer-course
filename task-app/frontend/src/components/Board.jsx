@@ -5,7 +5,7 @@ import DetailModal from './DetailModal'
 import { getTasks, batchUpdateTasks } from '../api/tasks'
 import styles from './Board.module.css'
 
-export default function Board({ tasks, columns, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange, onAddColumn, onDeleteColumn, onRenameColumn, onReorderColumns }) {
+export default function Board({ tasks, columns, onAddCard, onMoveCard, onDeleteCard, onUpdateCard, onReorderCard, onTasksChange, onAddColumn, onDeleteColumn, onRenameColumn, onReorderColumns, onArchiveAll, onShowArchive, archivedCount, pomodoroSummary }) {
   const [modalColumn, setModalColumn] = useState(null)
   const [detailTask, setDetailTask] = useState(null)
   const [addingColumn, setAddingColumn] = useState(false)
@@ -114,6 +114,10 @@ export default function Board({ tasks, columns, onAddCard, onMoveCard, onDeleteC
             onColDragOver={(e) => handleColDragOver(e, colIdx)}
             onColDrop={() => handleColDrop(colIdx)}
             onColDragEnd={handleColDragEnd}
+            onArchiveAll={col.id === 'done' ? onArchiveAll : null}
+            onShowArchive={col.id === 'done' ? onShowArchive : null}
+            archivedCount={col.id === 'done' ? archivedCount : 0}
+            pomodoroSummary={pomodoroSummary}
           />
         ))}
         <div className={styles.addColumn}>
