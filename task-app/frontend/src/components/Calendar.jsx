@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getSchedules, createSchedule, updateSchedule, deleteSchedule } from '../api/schedules'
+import ConfirmDialog from './ConfirmDialog'
 import styles from './Calendar.module.css'
 
 const COLORS = ['#EC4899', '#F59E0B', '#92400E', '#10B981', '#3B82F6', '#64748B']
@@ -123,7 +124,14 @@ export default function Calendar({ tasks = [] }) {
     }
   }
 
-  const handleDelete = async () => {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  const handleDelete = () => {
+    setShowDeleteConfirm(true)
+  }
+
+  const executeDeleteSchedule = async () => {
+    setShowDeleteConfirm(false)
     try {
       await deleteSchedule(form.id)
       setModal(null)
@@ -311,6 +319,13 @@ export default function Calendar({ tasks = [] }) {
             </div>
           </div>
         </div>
+      )}
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          message="この予定を削除しますか？"
+          onConfirm={executeDeleteSchedule}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
       )}
     </div>
   )

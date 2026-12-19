@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
 import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks } from './api/tasks'
 import { getToken, getUsername, removeToken, removeUsername } from './api/auth'
+import ConfirmDialog from './components/ConfirmDialog'
 import { formatToday } from './utils/rokuyo'
 import styles from './App.module.css'
 
@@ -17,6 +18,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [showCelebration, setShowCelebration] = useState(false)
+  const [confirmTarget, setConfirmTarget] = useState(null)
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
@@ -133,8 +135,13 @@ export default function App() {
     }
   }
 
-  const handleDeleteCard = async (taskId) => {
-    if (!confirm('このカードを削除しますか？')) return
+  const handleDeleteCard = (taskId) => {
+    setConfirmTarget(taskId)
+  }
+
+  const executeDelete = async () => {
+    const taskId = confirmTarget
+    setConfirmTarget(null)
     setTasks(prev => prev.filter(t => t.id !== taskId))
     try {
       await deleteTask(taskId)
@@ -182,6 +189,13 @@ export default function App() {
       {view === 'calendar' && <Calendar tasks={tasks} />}
 
       <Celebration show={showCelebration} />
+      {confirmTarget && (
+        <ConfirmDialog
+          message="このカードを削除しますか？"
+          onConfirm={executeDelete}
+          onCancel={() => setConfirmTarget(null)}
+        />
+      )}
     </div>
   )
 }
