@@ -2,7 +2,6 @@ package com.example.taskapp.controller;
 
 import com.example.taskapp.dto.BudgetLimitRequest;
 import com.example.taskapp.entity.BudgetLimit;
-import com.example.taskapp.repository.UserRepository;
 import com.example.taskapp.service.BudgetLimitService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,20 +13,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/budget-limits")
-public class BudgetLimitController {
+public class BudgetLimitController extends BaseController {
 
     private final BudgetLimitService service;
-    private final UserRepository userRepository;
 
-    public BudgetLimitController(BudgetLimitService service, UserRepository userRepository) {
+    public BudgetLimitController(BudgetLimitService service) {
         this.service = service;
-        this.userRepository = userRepository;
-    }
-
-    private Long getUserId(Authentication auth) {
-        return userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
     }
 
     @GetMapping

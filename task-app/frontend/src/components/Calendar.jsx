@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getSchedules, createSchedule, updateSchedule, deleteSchedule } from '../api/schedules'
+import { getPomodoroByRange } from '../api/pomodoro'
 import ConfirmDialog from './ConfirmDialog'
 import styles from './Calendar.module.css'
 
@@ -55,12 +56,17 @@ export default function Calendar({ tasks = [] }) {
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
   const [schedules, setSchedules] = useState([])
+  const [pomodoroRecords, setPomodoroRecords] = useState([])
   const [modal, setModal] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState('')
 
   const load = useCallback(() => {
-    getSchedules(year, month).then(setSchedules).catch(() => {})
+    getSchedules(year, month).then(setSchedules).catch(e => console.error('Failed to fetch schedules:', e))
+    const start = `${year}-${String(month).padStart(2, '0')}-01`
+    const lastDay = new Date(year, month, 0).getDate()
+    const end = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+    getPomodoroByRange(start, end).then(setPomodoroRecords).catch(e => console.error('Failed to fetch pomodoro records:', e))
   }, [year, month])
 
   useEffect(() => { load() }, [load])
@@ -150,6 +156,16 @@ export default function Calendar({ tasks = [] }) {
       return d.getFullYear() === day.year && d.getMonth() + 1 === day.month && d.getDate() === day.date
     })
 
+  const getPomodoroForDay = (day) => {
+    const dateStr = `${day.year}-${String(day.month).padStart(2, '0')}-${String(day.date).padStart(2, '0')}`
+    const records = pomodoroRecords.filter(r => r.recordDate === dateStr)
+    if (records.length === 0) return null
+    const totalSec = records.reduce((sum, r) => sum + r.duration, 0)
+    const totalMin = Math.floor(totalSec / 60)
+    const display = totalMin > 0 ? `${totalMin}分` : `${totalSec}秒`
+    return { count: records.length, display }
+  }
+
   const getTasksForDay = (day) => {
     const items = []
     tasks.forEach((t) => {
@@ -198,6 +214,7 @@ export default function Calendar({ tasks = [] }) {
           const isToday = `${day.year}-${day.month}-${day.date}` === todayStr && !day.other
           const events = getEventsForDay(day)
           const dayTasks = getTasksForDay(day)
+          const pomodoro = getPomodoroForDay(day)
           return (
             <div
               key={i}
@@ -241,6 +258,11 @@ export default function Calendar({ tasks = [] }) {
                   </div>
                 )
               })}
+              {pomodoro && (
+                <div className={styles.pomodoroSummary} onClick={(e) => e.stopPropagation()}>
+                  🍅×{pomodoro.count} {pomodoro.display}
+                </div>
+              )}
             </div>
           )
         })}

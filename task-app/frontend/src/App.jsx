@@ -9,7 +9,8 @@ import LoginPage from './pages/LoginPage'
 import SignUpPage from './pages/SignUpPage'
 import { getTasks, createTask, updateTask, deleteTask, batchUpdateTasks, getColumns, createColumn, deleteColumn, updateColumn, reorderColumns, archiveTask, restoreTask, getArchivedTasks } from './api/tasks'
 import { getToken, getUsername, removeToken, removeUsername } from './api/auth'
-import { getPomodoroSummary } from './api/pomodoro'
+import { getPomodoroSummary, getPomodoroByRange } from './api/pomodoro'
+import StatsChart from './components/StatsChart'
 import ConfirmDialog from './components/ConfirmDialog'
 import { formatToday } from './utils/rokuyo'
 import styles from './App.module.css'
@@ -27,6 +28,7 @@ export default function App() {
   const [showArchive, setShowArchive] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
   const [pomodoroSummary, setPomodoroSummary] = useState({})
+  const [pomodoroRecords, setPomodoroRecords] = useState([])
 
   const monthlyCount = useMemo(() => {
     const now = new Date()
@@ -42,12 +44,18 @@ export default function App() {
 
   useEffect(() => {
     if (!user) { setLoading(false); return }
-    Promise.all([getTasks(), getColumns(), getArchivedTasks(), getPomodoroSummary()])
-      .then(([taskData, colData, archivedData, summaryData]) => {
+    const end = new Date()
+    const start = new Date()
+    start.setDate(start.getDate() - 6)
+    const startStr = start.toISOString().split('T')[0]
+    const endStr = end.toISOString().split('T')[0]
+    Promise.all([getTasks(), getColumns(), getArchivedTasks(), getPomodoroSummary(), getPomodoroByRange(startStr, endStr)])
+      .then(([taskData, colData, archivedData, summaryData, recordsData]) => {
         setTasks(taskData)
         setColumns(colData.map(c => ({ id: c.columnId, label: c.label, dbId: c.id, deletable: c.deletable })))
         setArchivedTasks(archivedData)
         setPomodoroSummary(summaryData)
+        setPomodoroRecords(recordsData)
         setLoading(false)
       })
       .catch(() => { setError('サーバーに接続できませんでした'); setLoading(false) })
@@ -296,10 +304,21 @@ export default function App() {
           )}
         </>
       )}
-      {view === 'calendar' && <Calendar tasks={tasks} />}
+      {view === 'calendar' && (
+        <>
+          <StatsChart tasks={[...tasks, ...archivedTasks]} pomodoroRecords={pomodoroRecords} />
+          <Calendar tasks={tasks} />
+        </>
+      )}
       {view === 'budget' && <Budget />}
 
-      <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} onRecordSaved={() => getPomodoroSummary().then(setPomodoroSummary).catch(() => {})} />
+      <PomodoroTimer tasks={tasks} onMoveToComplete={handlePomodoroComplete} onRecordSaved={() => {
+        getPomodoroSummary().then(setPomodoroSummary).catch(e => console.error('Failed to fetch pomodoro summary:', e))
+        const end = new Date()
+        const start = new Date()
+        start.setDate(start.getDate() - 6)
+        getPomodoroByRange(start.toISOString().split('T')[0], end.toISOString().split('T')[0]).then(setPomodoroRecords).catch(e => console.error('Failed to fetch pomodoro records:', e))
+      }} />
 
       <Celebration show={showCelebration} monthlyCount={monthlyCount} />
       {showArchive && (

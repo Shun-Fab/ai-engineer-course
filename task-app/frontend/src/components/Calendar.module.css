@@ -336,3 +336,14 @@
   font-size: 0.78rem;
   margin-top: 2px;
 }
+
+.pomodoroSummary {
+  font-size: 0.65rem;
+  color: #d35400;
+  font-weight: 600;
+  background: rgba(211, 84, 0, 0.1);
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin-top: 2px;
+  cursor: default;
+}
