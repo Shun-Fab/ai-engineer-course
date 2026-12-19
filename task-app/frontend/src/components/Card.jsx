@@ -5,13 +5,15 @@ import styles from './Card.module.css'
 
 export default function Card({ task, nextColumn, isDone, onDelete, onMoveCard, onDragStart, onDragEnd, onOpenDetail }) {
   const didDrag = useRef(false)
-  const canDrag = !isDone
-
   const isOverdue = !isDone && task.deadline &&
     new Date(task.deadline + 'T23:59:59') < new Date()
 
   const handleDragStart = (e) => {
-    if (!canDrag) { e.preventDefault(); return }
+    if (isDone) {
+      e.preventDefault()
+      e.stopPropagation()
+      return
+    }
     didDrag.current = true
     e.dataTransfer.effectAllowed = 'move'
     onDragStart()
@@ -28,7 +30,7 @@ export default function Card({ task, nextColumn, isDone, onDelete, onMoveCard, o
   return (
     <div
       className={`${styles.card} ${isDone ? styles.done : ''} ${isOverdue ? styles.overdue : ''}`}
-      draggable={canDrag}
+      draggable
       onDragStart={handleDragStart}
       onDragEnd={() => { didDrag.current = true; onDragEnd() }}
       onClick={handleClick}
