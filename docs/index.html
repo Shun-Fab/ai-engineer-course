@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web開発の基礎知識 — 初心者のための完全ガイド</title>
+<meta name="claude:search" content="Web開発の基礎知識を初心者向けにQ&A形式でまとめた学習ガイド。インターネット、HTTP、API、データベース、Gitなど31問を日本語で解説。エンジニア入門、Web基礎、プログラミング初心者向け教材。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f8f9fa;--card:#fff;--text:#1a1a2e;--sub:#555;--accent:#2563eb;--accent-light:#dbeafe;--border:#e2e8f0;--code-bg:#f1f5f9;--ch1:#2563eb;--ch2:#059669;--ch3:#d97706;--ch4:#7c3aed}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--sub:#94a3b8;--accent:#60a5fa;--accent-light:#1e3a5f;--border:#334155;--code-bg:#0f172a}}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.8;padding:0 0 80px}
+header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:48px 24px;text-align:center}
+header h1{font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:8px}
+header p{opacity:.85;font-size:.95rem;max-width:600px;margin:0 auto}
+.container{max-width:860px;margin:0 auto;padding:0 16px}
+nav.toc{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:32px auto;padding:24px 28px;max-width:860px}
+nav.toc h2{font-size:1.1rem;margin-bottom:12px;color:var(--accent)}
+nav.toc details{margin-bottom:8px}
+nav.toc summary{cursor:pointer;font-weight:500;padding:4px 0;color:var(--text)}
+nav.toc ul{list-style:none;padding-left:16px;margin-top:4px}
+nav.toc li{margin:2px 0}
+nav.toc a{color:var(--accent);text-decoration:none;font-size:.9rem}
+nav.toc a:hover{text-decoration:underline}
+.chapter-label{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:20px;color:#fff;margin-bottom:8px}
+.ch1 .chapter-label{background:var(--ch1)}.ch2 .chapter-label{background:var(--ch2)}.ch3 .chapter-label{background:var(--ch3)}.ch4 .chapter-label{background:var(--ch4)}
+section.chapter{margin-top:48px}
+section.chapter>h2{font-size:1.4rem;padding-bottom:8px;border-bottom:3px solid var(--border);margin-bottom:24px}
+.ch1>h2{border-color:var(--ch1)}.ch2>h2{border-color:var(--ch2)}.ch3>h2{border-color:var(--ch3)}.ch4>h2{border-color:var(--ch4)}
+article.q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:24px;scroll-margin-top:24px}
+article.q h3{font-size:1.15rem;margin-bottom:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+article.q h3 .qnum{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ch1 .qnum{background:var(--accent-light);color:var(--ch1)}.ch2 .qnum{background:#d1fae5;color:var(--ch2)}.ch3 .qnum{background:#fef3c7;color:var(--ch3)}.ch4 .qnum{background:#ede9fe;color:var(--ch4)}
+@media(prefers-color-scheme:dark){.ch2 .qnum{background:#064e3b}.ch3 .qnum{background:#78350f}.ch4 .qnum{background:#3b0764}}
+article.q h4{font-size:1rem;margin:20px 0 8px;color:var(--accent);border-left:3px solid var(--accent);padding-left:10px}
+article.q p{margin-bottom:12px;color:var(--text)}
+article.q .sub{color:var(--sub);font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:.88rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+th{background:var(--code-bg);font-weight:500;white-space:nowrap}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.6;margin:12px 0 16px;font-family:'SF Mono','Fira Code',monospace}
+code{font-family:'SF Mono','Fira Code',monospace;font-size:.85em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+ul,ol{margin:8px 0 16px 20px}
+li{margin:4px 0}
+.analogy{background:var(--accent-light);border-radius:8px;padding:14px 18px;margin:12px 0 16px;font-size:.92rem}
+@media(prefers-color-scheme:dark){.analogy{background:#1e3a5f}}
+.flow{background:var(--code-bg);border-radius:8px;padding:16px;margin:12px 0 16px;font-size:.85rem;line-height:1.7;white-space:pre-wrap;font-family:'SF Mono','Fira Code',monospace}
+footer{text-align:center;padding:32px 16px;color:var(--sub);font-size:.8rem;border-top:1px solid var(--border);margin-top:48px}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ==================== 第1章 ==================== -->
+<section class="chapter ch1">
+<span class="chapter-label">Chapter 1</span>
+<h2>第1章 インターネットとWebの基礎</h2>
+
+<article class="q" id="q1">
+<h3><span class="qnum">Q1</span>「インターネット」と「Webブラウザで見るホームページ」の違い</h3>
+<p><strong>インターネット（Internet）</strong>は世界中のコンピュータをケーブルや電波でつないだネットワーク。<strong>Web（WWW）</strong>はその上で動くサービスの一つ。</p>
+</article>
+
+<article class="q" id="q2">
+<h3><span class="qnum">Q2</span>localhostとポート番号</h3>
+
+<p><code>localhost</code> は、自分自身のコンピュータを指す特別なホスト名（Host Name）。</p>
+
+<p><strong>ポート番号（Port Number）</strong>は、1台のPC内で同時に動いている複数のプログラムを識別するための番号。</p>
+</article>
+
+<article class="q" id="q3">
+<h3><span class="qnum">Q3</span>DNS（Domain Name System）とは</h3>
+<p>DNSは、ブラウザにURLを入力するたびに、ドメイン名（例：<code>www.example.com</code>）をコンピュータが通信に使うIPアドレス（例：<code>93.184.216.34</code>）に変換し、接続先を特定する仕組み。</p>
+</article>
+
+<article class="q" id="q4">
+<h3><span class="qnum">Q4</span>HTTP（HyperText Transfer Protocol）とは</h3>
+<p><strong>HTTP（HyperText Transfer Protocol）</strong>は、WebブラウザとWebサーバーがデータをやり取りするためのプロトコル（Protocol＝通信ルール）。</p>
+</article>
+
+<article class="q" id="q5">
+<h3><span class="qnum">Q5</span>HTTPとHTTPSの違い</h3>
+<p><strong>HTTPS（HyperText Transfer Protocol Secure）</strong>は、HTTPに暗号化（Encryption）を加え、第三者に読めない状態でデータを送受信するプロトコルで、現在ほぼ全てのWebサイトが使用。</p>
+<p>理由は、盗み見・改ざんの防止、ブラウザがHTTPサイトに「保護されていない通信」と警告表示、GoogleによるHTTPSサイトの検索優遇（SEO）、Let's Encryptによる無料SSL証明書の普及でコストの壁がなくなったこと。</p>
+</article>
+
+<article class="q" id="q6">
+<h3><span class="qnum">Q6</span>リクエストとレスポンス</h3>
+<p><strong>リクエスト（Request＝要求）</strong>はリモコンのボタンを押す行為。<br><strong>レスポンス（Response＝応答）</strong>はテレビの画面が変わる反応。</p>
+</article>
+
+<article class="q" id="q7">
+<h3><span class="qnum">Q7</span>HTTPメソッド（HTTP Methods）</h3>
+<p><strong>GET</strong> — サーバーからデータを取得する。ページを開いたり一覧を表示する時に使用。<br>
+<strong>POST</strong> — 新しいデータをサーバーに送って作成する。フォームの送信や新規登録に使用。<br>
+<strong>PUT</strong> — 既存のデータを丸ごと新しい内容に置き換える。全項目を送る必要がある。<br>
+<strong>DELETE</strong> — 指定したデータをサーバーから削除する。<br>
+<strong>PATCH</strong> — データの一部だけを変更する。変えたい項目だけ送ればよい。</p>
+<p>冷蔵庫を開けて中身を確認しました。肉じゃがを作りました。量が多かったので次の日カレーにしました。コク出しにチョコを入れました。腹を下したので処分しました。</p>
+</article>
+
+<article class="q" id="q8">
+<h3><span class="qnum">Q8</span>HTTPステータスコード（HTTP Status Codes）</h3>
+<p><strong>200 OK</strong> — リクエスト成功。<br>
+<strong>201 Created</strong> — 新しいデータの作成成功。<br>
+<strong>400 Bad Request</strong> — リクエスト内容に問題あり。<br>
+<strong>404 Not Found</strong> — 要求されたデータが見つからない。<br>
+<strong>500 Internal Server Error</strong> — サーバー内部でエラーが発生。</p>
+</article>
+
+<article class="q" id="q9">
+<h3><span class="qnum">Q9</span>JSON（JavaScript Object Notation）とは</h3>
+<p><strong>JSON（JavaScript Object Notation）</strong>は、フロントエンドとバックエンドがデータをやり取りするためのデータの記述ルール。<br>
+人間にも読みやすく、どのプログラミング言語でも使えるため、Web開発のデータ交換で最も普及している形式。</p>
+</article>
+
+<article class="q" id="q10">
+<h3><span class="qnum">Q10</span>API（Application Programming Interface）とは</h3>
+<p><strong>API（Application Programming Interface）</strong>は、プログラム同士が相手の中身を知らなくてもデータをやり取りできる窓口。<br>
+APIを通すことで、安全性やルールをまとめて守れるため、直接のアクセスはしない。</p>
+</article>
+
+<article class="q" id="q11">
+<h3><span class="qnum">Q11</span>CORS（Cross-Origin Resource Sharing）とは</h3>
+<p><strong>CORS（Cross-Origin Resource Sharing）</strong>は、フロントエンドとバックエンドが異なる接続先で動いている場合に、ブラウザがブロックするアクセスを許可するための仕組み。</p>
+</article>
+
+<article class="q" id="q12">
+<h3><span class="qnum">Q12</span>クライアントとサーバー</h3>
+<p><strong>クライアント（Client）</strong>はお願いする側、<strong>サーバー（Server）</strong>は応える側のプログラム。</p>
+<pre>ブラウザ / React（クライアント） → バックエンド / Spring Boot（サーバー＆クライアント） → データベース / PostgreSQL（サーバー）</pre>
+</article>
+
+</section>
+
+<!-- ==================== 第2章 ==================== -->
+<section class="chapter ch2">
+<span class="chapter-label">Chapter 2</span>
+<h2>第2章 Webアプリケーションの構造</h2>
+
+<article class="q" id="q13">
+<h3><span class="qnum">Q13</span>フロントエンドとバックエンド</h3>
+<p><strong>フロントエンド（Frontend）</strong>はユーザーが直接見て触れる画面部分で、ブラウザ上で動作。<br>
+<strong>バックエンド（Backend）</strong>はユーザーから見えないデータ処理や保存を担い、サーバー上で動作。</p>
+<table>
+<tr><th></th><th>フロントエンド（React）</th><th>バックエンド（Spring Boot）</th></tr>
+<tr><td>担当</td><td>ボタンや入力フォームの表示</td><td>タスクの保存・取得・更新・削除</td></tr>
+</table>
+</article>
+
+<article class="q" id="q14">
+<h3><span class="qnum">Q14</span>3層構造（Three-Tier Architecture）</h3>
+<p><strong>3層構造（Three-Tier Architecture）</strong>は、画面・処理・データ保存をそれぞれ分けて作る考え方。<br>
+画面を変えたいだけでデータ処理にも影響が出たり、一部が壊れると全部止まったり、ユーザーが増えた時に対応しにくくなる。分けておけば、画面を変えてもバックエンドはそのまま、それぞれの専門で開発でき、データベースもユーザーから離せるので不正アクセスや情報漏えいから安全。</p>
+</article>
+
+<article class="q" id="q15">
+<h3><span class="qnum">Q15</span>データの流れ（新しいタスク作成時）</h3>
+<ol>
+<li>ユーザーが「新しいタスクを作成」ボタンを押す</li>
+<li>フロントエンド（React）が入力内容をJSONに変換してバックエンドへリクエストを送る</li>
+<li>バックエンド（Spring Boot）が入力チェックをしてデータベースへ保存を指示</li>
+<li>データベース（PostgreSQL）が保存を完了</li>
+<li>バックエンドがレスポンスをフロントエンドに返す</li>
+<li>画面にタスクが表示される</li>
+</ol>
+</article>
+
+<article class="q" id="q16">
+<h3><span class="qnum">Q16</span>エンドポイントとURL設計</h3>
+<p><code>{id}</code> は「どのタスクか」を指定するための番号が入る場所。</p>
+
+<h4>/api/tasks（タスク全体）</h4>
+<table>
+<tr><th>メソッド</th><th>操作</th></tr>
+<tr><td>GET</td><td>全タスクの一覧を取得</td></tr>
+<tr><td>POST</td><td>新しいタスクを作成</td></tr>
+</table>
+
+<h4>/api/tasks/{id}（特定の1つ）</h4>
+<table>
+<tr><th>メソッド</th><th>例</th><th>操作</th></tr>
+<tr><td>GET</td><td>/api/tasks/3</td><td>ID=3 のタスクを取得</td></tr>
+<tr><td>PUT</td><td>/api/tasks/3</td><td>ID=3 のタスクを丸ごと更新</td></tr>
+<tr><td>PATCH</td><td>/api/tasks/3</td><td>ID=3 のタスクの一部だけ変更</td></tr>
+<tr><td>DELETE</td><td>/api/tasks/3</td><td>ID=3 のタスクを削除</td></tr>
+</table>
+</article>
+
+<article class="q" id="q17">
+<h3><span class="qnum">Q17</span>同期処理と非同期処理</h3>
+<p><strong>同期処理（Synchronous）</strong>は、電話で相手が出るまでずっと待つように、1つの作業が終わるまで次に進めない方式。<br><strong>非同期処理（Asynchronous）</strong>は、LINEを送って返事を待たずに別のことをするように、完了を待たずに次へ進み結果が返ってきたら対応する方式。<br>Web通信で同期処理だとサーバーの返事が来るまで何も操作できなくなるため、非同期処理が必要。</p>
+</article>
+
+<article class="q" id="q18">
+<h3><span class="qnum">Q18</span>SPA（Single Page Application）</h3>
+<p><strong>SPA（Single Page Application）</strong>は、画面全体を更新せず変わった部分だけを書き換える仕組み。従来のWebサイトはページ移動のたびに画面全体を表示し直す。</p>
+</article>
+
+<article class="q" id="q19">
+<h3><span class="qnum">Q19</span>バリデーション（Validation）の多重防御</h3>
+<p><strong>バリデーション（Validation）</strong>は、ユーザーが入力したデータが正しいか確認すること。<br>
+フロントエンドだけだとチェックをすり抜けられることがあり、バックエンドだけだと送信するまでエラーに気づけないため、両方で行う必要がある。</p>
+</article>
+
+<article class="q" id="q20">
+<h3><span class="qnum">Q20</span>エラーハンドリング（Error Handling）</h3>
+<p>API呼び出しの失敗などエラーが起きた時にアプリを止めず、「通信に失敗しました」のようなメッセージや「再試行」ボタンでユーザーに状況を伝え、エラーの詳細をログに残して原因を追えるようにすること。</p>
+</article>
+
+</section>
+
+<!-- ==================== 第3章 ==================== -->
+<section class="chapter ch3">
+<span class="chapter-label">Chapter 3</span>
+<h2>第3章 データベースの基礎</h2>
+
+<article class="q" id="q21">
+<h3><span class="qnum">Q21</span>データベース（Database）とは</h3>
+<p><strong>データベース（Database）</strong>は、データを整理して素早く検索・保存できるシステム。<br>
+ExcelやCSVでは、多人数の同時アクセスや大量データの高速処理、不正なデータを防ぐことが難しいため、Webアプリではデータベースを使う。</p>
+</article>
+
+<article class="q" id="q22">
+<h3><span class="qnum">Q22</span>テーブル・行・列</h3>
+<p><strong>テーブル（Table）</strong>はExcelのシート1枚、<strong>行 / レコード（Row / Record）</strong>は横1行のデータ、<strong>列 / カラム（Column）</strong>は縦の項目にあたる。<br>例：tasksテーブルでは、1行が1件のタスク、列にはtitle・status・priorityなどの項目がある。</p>
+</article>
+
+<article class="q" id="q23">
+<h3><span class="qnum">Q23</span>主キー（PRIMARY KEY）</h3>
+<p><strong>主キー（Primary Key）</strong>は、テーブルの中で「どの1つのデータか」を特定するための列。<br>同じtitleが複数あっても、<code>id</code> があれば迷わず1つのデータを指し示せる。</p>
+</article>
+
+<article class="q" id="q24">
+<h3><span class="qnum">Q24</span>CRUD操作</h3>
+<p><strong>CRUD</strong> は、データ操作の基本4種（Create＝作成、Read＝読み取り、Update＝更新、Delete＝削除）の頭文字。<br>ほぼすべてのアプリはこの組み合わせで動いており、CreateがPOST、ReadがGET、UpdateがPUT/PATCH、DeleteがDELETEとHTTPメソッドに対応する。</p>
+</article>
+
+<article class="q" id="q25">
+<h3><span class="qnum">Q25</span>データの制約（Constraints）</h3>
+<p><strong>制約（Constraint）</strong>は、空欄や想定外の値がデータベースに入るのを防ぐためのルール。<br>例えばNOT NULLは空欄を禁止し、DEFAULTは未指定時に初期値を自動で入れる。</p>
+</article>
+
+<article class="q" id="q26">
+<h3><span class="qnum">Q26</span>インデックス（Index）</h3>
+<p><strong>インデックス（Index）</strong>は、本の巻末索引と同じで、データベースの検索を速くするための仕組み。<br>索引がないと全ページをめくって探すが、あれば目的のページに一発でたどり着ける。</p>
+</article>
+
+<article class="q" id="q27">
+<h3><span class="qnum">Q27</span>トランザクション（Transaction）</h3>
+<p><strong>トランザクション（Transaction）</strong>は、複数の処理をまとめて「全部成功なら確定、1つでも失敗なら全部元に戻す」ルール。<br>一部だけ反映されるとデータが壊れるため、まとめて扱う必要がある。</p>
+</article>
+
+<article class="q" id="q28">
+<h3><span class="qnum">Q28</span>SQLとORM</h3>
+<p><strong>SQL（Structured Query Language）</strong>は、データベースに命令するための言葉。<br><strong>ORM（Object-Relational Mapping）</strong>は、コードとテーブルの対応表をもとにSQLを自動生成し、自分で書かずにデータベースを操作できる役割。</p>
+</article>
+
+</section>
+
+<!-- ==================== 第4章 ==================== -->
+<section class="chapter ch4">
+<span class="chapter-label">Chapter 4</span>
+<h2>第4章 開発プロセスとチーム開発</h2>
+
+<article class="q" id="q29">
+<h3><span class="qnum">Q29</span>バージョン管理（Git）</h3>
+<p><strong>Git</strong> は、いつ・誰が・何を変えたかを記録するバージョン管理システム（Version Control System）。<br>使わないと「変更に失敗しても元に戻せない」「最終版_修正_本当の最新.htmlのようにファイルが増える」「2人が同時に編集して片方の作業が消える」といった問題が起きるため、安全に開発を進めるために必要。</p>
+</article>
+
+<article class="q" id="q30">
+<h3><span class="qnum">Q30</span>ブランチとPull Request</h3>
+<p><strong>ブランチ（Branch）</strong>は、mainから枝分かれさせて作業する仕組みで、開発・修正・確認が済むまでmainに影響を与えない。<br><strong>Pull Request（PR）</strong>は、ブランチの変更をmainに取り込む依頼で、他の人がコードをチェック（レビュー）してからマージ（合流）する。<br>mainに直接変更すると作業中ずっと不安定になるが、ブランチ経由ならmainは常に安定し、ダメなら枝ごと捨てればmainは無傷。</p>
+</article>
+
+<article class="q" id="q31">
+<h3><span class="qnum">Q31</span>コミットメッセージの重要性</h3>
+<p><strong>コミットメッセージ（Commit Message）</strong>は、変更内容に付けるメモ書きで、何を・なぜ変えたかを履歴として残す役割。<br>「修正」「更新」のような曖昧な表現だと、バグが見つかったときにどの変更が原因か追えない。feat:（新機能）やfix:（バグ修正）などの接頭辞をつけて具体的に書くことで、半年後でも履歴をたどれる。</p>
+</article>
+
+</section>
+
+<article class="q" id="q32">
+<h3><span class="qnum">Q32</span>AI時代において技術を学ぶ理由</h3>
+<p>AIに指示すればアプリは作れるし、エラーが出ても聞けば直してくれます。最初は自分で学ぶ意味があるのか疑問でした。でも開発を進める中で、わからない言葉や仕組みが出てきて、本当に大丈夫かと不安になりました。基礎を学んでみて、動いている意味や仕組みを少しは理解できるようになりました。加減乗除を知らなければ電卓の答えが合っているか判断できないように、基礎がなければAIへの指示の間違いにも気づけず、何を作りたいかも伝えられないからです。</p>
+</article>
+
+</div>
+
+</body>
+</html>
